@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tabula for Bankruptcy — Petitions, ready for the docket</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  :root {
+    /*EDITMODE-BEGIN*/
+    --accent-h: 50;
+    /*EDITMODE-END*/
+  }
+
+  /* Comparison table */
+  .compare { padding: 0 48px 96px; background: var(--paper-2); }
+  .compare-body { max-width: 1100px; margin: 0 auto; }
+  table.compare-table {
+    width: 100%; border-collapse: separate; border-spacing: 0;
+    margin-top: 32px; background: var(--paper); border: 1px solid var(--rule);
+  }
+  table.compare-table th {
+    text-align: left; padding: 16px 20px;
+    font-family: var(--mono); font-size: 11px;
+    color: var(--mute); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 500;
+    border-bottom: 1px solid var(--rule);
+  }
+  table.compare-table th:nth-child(2) { text-align: center; font-family: var(--serif); font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--mute); }
+  table.compare-table th:nth-child(3) {
+    text-align: center; font-family: var(--serif); font-size: 14px;
+    text-transform: none; letter-spacing: 0; color: var(--accent-ink);
+    background: var(--accent-bg);
+  }
+  table.compare-table td { padding: 14px 20px; font-size: 14px; border-bottom: 1px solid var(--rule-soft); }
+  table.compare-table tr:last-child td { border-bottom: 0; }
+  table.compare-table td:first-child { color: var(--ink); font-weight: 500; }
+  table.compare-table td:nth-child(2) { text-align: center; color: var(--mute); font-family: var(--mono); font-size: 12px; }
+  table.compare-table td:nth-child(3) {
+    text-align: center; color: var(--ink); font-family: var(--mono); font-size: 12px;
+    background: color-mix(in oklch, var(--accent-bg) 40%, var(--paper));
+  }
+
+  /* Quotes */
+  .quotes { padding: 0 48px 96px; }
+  .quotes-body { max-width: 1500px; margin: 0 auto; }
+  .q-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 0; border-top: 1px solid var(--rule);
+  }
+  .q {
+    padding: 48px 40px;
+    border-right: 1px solid var(--rule-soft);
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .q:nth-child(2n) { border-right: 0; }
+  .q:nth-last-child(-n+2) { border-bottom: 0; }
+  .q blockquote {
+    font-family: var(--serif); font-weight: 400;
+    font-size: 24px; line-height: 1.3; letter-spacing: -0.015em;
+    color: var(--ink); max-width: 42ch;
+  }
+  .q blockquote::before { content: '“'; color: var(--accent); margin-right: 4px; font-size: 28px; }
+  .q blockquote::after { content: '”'; color: var(--accent); margin-left: 2px; font-size: 28px; }
+  .q-author { display: flex; align-items: center; gap: 14px; margin-top: 28px; }
+  .q-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--paper-2); border: 1px solid var(--rule);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--serif); font-size: 14px; color: var(--ink-2);
+  }
+  .q-author .m { font-size: 13px; font-weight: 500; color: var(--ink); }
+  .q-author .s { font-family: var(--mono); font-size: 10px; color: var(--mute); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
+
+  /* Tweaks */
+  #tweaks {
+    position: fixed; right: 24px; bottom: 24px; width: 280px;
+    background: var(--paper); border: 1px solid var(--rule); border-radius: 8px;
+    box-shadow: 0 16px 48px color-mix(in oklch, var(--ink) 18%, transparent);
+    padding: 16px; z-index: 999; font-family: var(--sans); display: none;
+  }
+  #tweaks.on { display: block; }
+  #tweaks h5 { font-family: var(--mono); font-size: 10px; color: var(--mute); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--rule-soft); }
+  .tw-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .tw-row label { font-family: var(--mono); font-size: 10px; color: var(--mute); letter-spacing: 0.08em; text-transform: uppercase; }
+  .tw-swatches { display: flex; gap: 6px; }
+  .tw-sw { flex: 1; height: 28px; border-radius: 4px; border: 1.5px solid transparent; cursor: pointer; }
+  .tw-sw.active { border-color: var(--ink); }
+  .tw-seg { display: flex; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+  .tw-seg button { flex: 1; padding: 6px 4px; font-size: 11px; color: var(--ink-2); background: var(--paper); border-right: 1px solid var(--rule); }
+  .tw-seg button:last-child { border-right: 0; }
+  .tw-seg button.on { background: var(--ink); color: var(--paper); }
+
+  @media (max-width: 1100px) {
+    .compare, .quotes { padding-left: 28px; padding-right: 28px; }
+    .q-grid { grid-template-columns: 1fr; }
+    .q:nth-child(2n) { border-right: 0; border-bottom: 1px solid var(--rule-soft); }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV with practice switcher -->
+<nav class="top">
+  <div class="nav-inner">
+    <div style="display:flex;align-items:center;">
+      <a href="index.html" class="logo">Tabula<span class="logo-dot"></span></a>
+      <span class="practice-pill"><span class="d"></span>For Bankruptcy</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#features">Capabilities</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <div class="nav-right">
+      <div class="switcher">
+        <button class="switcher-trigger">Switch practice <span class="caret">▾</span></button>
+        <div class="switcher-menu">
+          <a href="index.html"><div><div class="t">All practices</div><div class="s">Overview</div></div></a>
+          <a href="bankruptcy.html" class="current"><div><div class="t">Bankruptcy</div><div class="s">Ch. 7 &amp; 13 petitions</div></div></a>
+          <a href="personal-injury.html"><div><div class="t">Personal injury</div><div class="s">Demand · lien · settlement</div></div></a>
+          <a href="estate-admin.html"><div><div class="t">Estate admin</div><div class="s">Probate · inventory · accounting</div></div></a>
+        </div>
+      </div>
+      <a href="#pricing" class="btn btn-primary">Book a demo <span class="arrow">→</span></a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-shell">
+    <div class="hero-left">
+      <div class="hero-kicker">
+        <span class="kicker-pulse"></span>
+        Tabula · Bankruptcy engine · Ch. 7 &amp; Ch. 13
+      </div>
+      <h1 class="display">
+        Four-hour petitions,<br>
+        <em>drafted in</em> <span class="under">twenty‑five minutes.</span>
+      </h1>
+      <p class="hero-sub">
+        Tabula reads your client's documents, runs the means test, and assembles a court‑ready Chapter 7 or 13 petition — so your paralegals stop retyping pay stubs and start handling cases.
+      </p>
+      <div class="hero-cta">
+        <a href="#pricing" class="btn btn-primary">Book a 15-min demo <span class="arrow">→</span></a>
+        <a href="#how" class="btn btn-ghost">See it work</a>
+      </div>
+      <div class="hero-strip">
+        <div class="strip-item"><div class="n">25<sup>min</sup></div><div class="l">Avg. petition prep</div></div>
+        <div class="strip-item"><div class="n">99.4<sup>%</sup></div><div class="l">Means‑test accuracy</div></div>
+        <div class="strip-item"><div class="n">2.5<sup>×</sup></div><div class="l">Caseload per paralegal</div></div>
+      </div>
+    </div>
+
+    <aside class="docket" aria-label="Live case example">
+      <div class="docket-head">
+        <span class="t">Case · Live draft</span>
+        <span class="live"><span class="d"></span>In progress</span>
+      </div>
+      <div class="docket-case">
+        <div class="case-no">No. 26-40 218 · E.D. Tex. · Ch. 7</div>
+        <div class="case-name">Johnson, Marcus A.</div>
+        <div class="case-meta">
+          <span class="pill">Household: 3</span>
+          <span class="pill">CMI $4,218/mo</span>
+          <span class="pill">Below median</span>
+        </div>
+      </div>
+      <div class="docket-steps" id="docketSteps">
+        <div class="dstep" data-state="done"><div class="dstep-num">01</div><div class="dstep-body"><h4>Intake documents ingested</h4><p>W-2, six months of bank statements, Equifax pull, tax return.</p></div><div class="dstep-state">✓ done</div></div>
+        <div class="dstep" data-state="done"><div class="dstep-num">02</div><div class="dstep-body"><h4>Means test · Form 122A-1</h4><p>Below TX median household of 3. Presumption doesn't arise.</p></div><div class="dstep-state">✓ done</div></div>
+        <div class="dstep" data-state="active"><div class="dstep-num">03</div><div class="dstep-body"><h4>Drafting Schedule E/F</h4><p>Matching 23 credit-report creditors to statements…</p></div><div class="dstep-state">● running</div></div>
+        <div class="dstep" data-state="pending"><div class="dstep-num">04</div><div class="dstep-body"><h4>Statement of Financial Affairs</h4><p>28 questions populated from intake &amp; evidence.</p></div><div class="dstep-state">queued</div></div>
+        <div class="dstep" data-state="pending"><div class="dstep-num">05</div><div class="dstep-body"><h4>Attorney review packet</h4><p>Flagged items and ECF-ready PDFs assembled.</p></div><div class="dstep-state">queued</div></div>
+      </div>
+      <div class="docket-foot">
+        <span>Elapsed</span>
+        <span class="foot-timer"><span class="n" id="docketTimer" data-seed="767">00:12:47</span></span>
+        <span>Est. · 22m</span>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="problem">
+  <div class="section-head">
+    <span class="tag">The problem</span>
+    <h2>Your software was built in 2004.<br><em>Your caseload wasn't this heavy in 2004.</em></h2>
+  </div>
+  <div class="pain-cols">
+    <div class="side">Where hours go</div>
+    <div class="pain"><div class="num">— 01</div><h3>Data entry,<br><em>every case, twice</em></h3><p>Paralegals re-type pay stubs, statements, and returns into legacy petition software. Then re-type them onto schedules. For every client.</p></div>
+    <div class="pain"><div class="num">— 02</div><h3>Means test<br><em>math anxiety</em></h3><p>One wrong number means a Chapter 7 dismissal or a client forced into a 13 they can't afford. The formula is mechanical; the stakes aren't.</p></div>
+    <div class="pain"><div class="num">— 03</div><h3>Schedules<br><em>A through J, repeat</em></h3><p>SOFA. Creditor matrices. Local cover sheets. Your most capable people spend 80% of the day on clerical work instead of client care.</p></div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="workflow" id="how">
+  <div class="section-head">
+    <span class="tag">How it works</span>
+    <h2>From PDFs on a thumb drive <em>to docket‑ready in one afternoon.</em></h2>
+  </div>
+  <div class="wf-body">
+    <div class="wf-grid">
+      <div class="wf-steps" id="wfSteps">
+        <div class="wf-step on" data-step="0"><div class="nidx">01</div><div><h4>Upload intake</h4><p>Pay stubs, returns, credit reports, bank statements — any format.</p><div class="eta">~15 seconds</div></div></div>
+        <div class="wf-step" data-step="1"><div class="nidx">02</div><div><h4>Run the means test</h4><p>Form 122A calculated live with every IRS standard and deduction considered.</p><div class="eta">~3 seconds</div></div></div>
+        <div class="wf-step" data-step="2"><div class="nidx">03</div><div><h4>Generate the petition</h4><p>Schedules A–J, SOFA, and matrix populated to your district's local rules.</p><div class="eta">~8 minutes</div></div></div>
+        <div class="wf-step" data-step="3"><div class="nidx">04</div><div><h4>Review &amp; file</h4><p>Attorney approves flagged items; Tabula assembles the ECF bundle.</p><div class="eta">~15 minutes</div></div></div>
+      </div>
+
+      <div class="wf-panel">
+        <div class="wf-panel-bar">
+          <div class="tabs"><button class="wf-tab on">terminal</button><button class="wf-tab">form</button><button class="wf-tab">pdf</button></div>
+          <span class="path">~/cases/johnson-m · draft</span>
+        </div>
+        <div class="wf-panel-body" id="wfPanel">
+          <div class="panel on" data-panel="0">
+            <span class="c-dim">// intake/ingest — johnson_m</span><br><br>
+            <span class="c-wt">Parsing 5 documents…</span><br>
+            <span class="c-hl">→</span> W2_2025.pdf <span class="c-dim">—</span> <span class="c-ok">income · $52,440 AGI</span><br>
+            <span class="c-hl">→</span> chase_6mo.pdf <span class="c-dim">—</span> <span class="c-ok">6 statements · 412 txns</span><br>
+            <span class="c-hl">→</span> equifax.pdf <span class="c-dim">—</span> <span class="c-ok">23 creditors resolved</span><br>
+            <span class="c-hl">→</span> paystub_mar.pdf <span class="c-dim">—</span> <span class="c-ok">CMI · $4,218/mo</span><br>
+            <span class="c-hl">→</span> return_2025.pdf <span class="c-dim">—</span> <span class="c-ok">dependents · 2</span><br><br>
+            <span class="c-ok">✓ 5 documents · 0 errors · ready for means test<span class="caret"></span></span>
+          </div>
+          <div class="panel" data-panel="1">
+            <span class="c-dim">// means-test · Form 122A-1 (TX)</span><br><br>
+            <span class="c-wt">Current Monthly Income</span> <span class="c-dim">.........</span> <span class="c-hl">$4,218.00</span><br>
+            <span class="c-wt">TX median (household 3)</span> <span class="c-dim">.........</span> <span class="c-hl">$6,998.00</span><br><br>
+            <span class="c-ok">✓ Below median — §707(b)(2) presumption does not arise</span><br><br>
+            <span class="c-dim">// deduction sweep</span><br>
+            <span class="c-wt">IRS housing standard</span> <span class="c-dim">............</span> applied<br>
+            <span class="c-wt">Vehicle operation</span> <span class="c-dim">...............</span> applied<br>
+            <span class="c-wt">Payroll tax</span> <span class="c-dim">......................</span> <span class="c-hl">+ $127 recovered</span><br><br>
+            <span class="c-ok">✓ Chapter 7 eligible · +1 deduction found<span class="caret"></span></span>
+          </div>
+          <div class="panel" data-panel="2">
+            <span class="c-dim">// petition · Eastern District of Texas</span><br><br>
+            <span class="c-wt">Schedule A/B — Property</span> <span class="c-dim">...........</span> <span class="c-ok">✓ 12 items</span><br>
+            <span class="c-wt">Schedule C — Exemptions</span> <span class="c-dim">...........</span> <span class="c-ok">✓ TX state set</span><br>
+            <span class="c-wt">Schedule D — Secured</span> <span class="c-dim">..............</span> <span class="c-ok">✓ 2 creditors</span><br>
+            <span class="c-wt">Schedule E/F — Unsecured</span> <span class="c-dim">..........</span> <span class="c-ok">✓ 21 creditors</span><br>
+            <span class="c-wt">Schedule I — Income</span> <span class="c-dim">...............</span> <span class="c-ok">✓ pay-stub derived</span><br>
+            <span class="c-wt">Schedule J — Expenses</span> <span class="c-dim">.............</span> <span class="c-ok">✓ bank-analysis</span><br>
+            <span class="c-wt">SOFA</span> <span class="c-dim">...........................</span> <span class="c-ok">✓ 28 answers</span><br>
+            <span class="c-wt">Creditor Matrix</span> <span class="c-dim">..................</span> <span class="c-ok">✓ 23 addresses</span><br><br>
+            <span class="c-ok">✓ Formatted · E.D. Tex. local rules<span class="caret"></span></span>
+          </div>
+          <div class="panel" data-panel="3">
+            <span class="c-dim">// review packet</span><br><br>
+            <span class="c-wt">Case</span> <span class="c-dim">·</span> <span class="c-hl">Johnson, Marcus A. · Ch. 7</span><br>
+            <span class="c-wt">Readiness</span> <span class="c-dim">·</span> <span class="c-ok">98 / 100</span><br><br>
+            <span class="c-dim">// flagged for attorney</span><br>
+            <span class="c-hl">⚠</span> Schedule C · verify homestead at $240,000<br>
+            <span class="c-hl">⚠</span> SOFA Q.18 · confirm no 2-yr transfers<br><br>
+            <span class="c-wt">Output</span> <span class="c-dim">·</span> 14 files · 47 pp<br>
+            <span class="c-wt">Prep time</span> <span class="c-dim">·</span> 22 min<br>
+            <span class="c-wt">Manual equiv.</span> <span class="c-dim">·</span> <span class="c-dim">4 h 15 m</span><br><br>
+            <span class="c-ok">✓ Ready for ECF · awaiting approval<span class="caret"></span></span>
+          </div>
+        </div>
+        <div class="wf-panel-foot">
+          <span>Step <span id="wfIdx">01</span> / 04</span>
+          <div class="wf-progress"><div class="wf-progress-bar" id="wfBar"></div></div>
+          <span>Auto-advance</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="section-head">
+    <span class="tag">Capabilities</span>
+    <h2>Everything between <em>intake and filing.</em></h2>
+  </div>
+  <div class="feat-body">
+    <div class="feat-list">
+      <div class="feat">
+        <div class="feat-idx">F.01</div>
+        <div class="feat-title"><h3>Document <em>extraction</em></h3></div>
+        <div class="feat-desc">Any intake PDF — stubs, W-2s, 1099s, statements, returns, credit reports. The engine reads, categorizes and structures the financial data with no template setup or field mapping.</div>
+        <ul class="feat-what"><li>Runs on scans, faxes, native PDFs</li><li>Reconciles duplicates across sources</li><li>Confidence scores on every field</li></ul>
+      </div>
+      <div class="feat">
+        <div class="feat-idx">F.02</div>
+        <div class="feat-title"><h3>Means-test <em>optimizer</em></h3></div>
+        <div class="feat-desc">Goes beyond calculation. Finds legal deductions your team might miss — IRS local standards, actuals, special circumstances — so every client gets their best shot at Chapter 7 eligibility.</div>
+        <ul class="feat-what"><li>Auto-applies district IRS tables</li><li>Flags §707(b)(2) opportunities</li><li>Re-runs on any CMI change</li></ul>
+      </div>
+      <div class="feat">
+        <div class="feat-idx">F.03</div>
+        <div class="feat-title"><h3>Trustee <em>pattern analysis</em></h3></div>
+        <div class="feat-desc">After hundreds of cases, the system learns what your local trustees flag, challenge, and accept. Surface likely objections before the 341 — not at it.</div>
+        <ul class="feat-what"><li>Trustee-by-trustee history</li><li>Pre-341 objection brief</li><li>Suggested supporting exhibits</li></ul>
+      </div>
+      <div class="feat">
+        <div class="feat-idx">F.04</div>
+        <div class="feat-title"><h3>District‑aware <em>formatting</em></h3></div>
+        <div class="feat-desc">Local rules vary across 90+ bankruptcy districts. Tabula auto-formats your petition to the specific district's exemptions, local forms, cover sheets, and filing conventions.</div>
+        <ul class="feat-what"><li>Local forms kept current</li><li>Jurisdiction exemption switching</li><li>ECF-ready bundle on export</li></ul>
+      </div>
+      <div class="feat">
+        <div class="feat-idx">F.05</div>
+        <div class="feat-title"><h3>Case pipeline <em>dashboard</em></h3></div>
+        <div class="feat-desc">Every case at a glance — intake stage, document status, filing-readiness score, upcoming deadlines.</div>
+        <ul class="feat-what"><li>Readiness score per matter</li><li>Deadline alerts tied to calendar</li><li>Team assignments &amp; handoffs</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON -->
+<section class="compare">
+  <div class="compare-body">
+    <div class="section-head">
+      <span class="tag">Not another form filler</span>
+      <h2>Why teams switch <em>from legacy software.</em></h2>
+    </div>
+    <table class="compare-table">
+      <thead><tr><th>Capability</th><th>Legacy software</th><th>Tabula</th></tr></thead>
+      <tbody>
+        <tr><td>Document data extraction</td><td>Manual entry</td><td>Automatic</td></tr>
+        <tr><td>Means-test optimization</td><td>Calculator only</td><td>Deduction sweep</td></tr>
+        <tr><td>Creditor matrix from credit report</td><td>Re-type manually</td><td>Auto-populated</td></tr>
+        <tr><td>Trustee objection prediction</td><td>Not available</td><td>Pattern-based alerts</td></tr>
+        <tr><td>District-specific formatting</td><td>Partial</td><td>Full automation</td></tr>
+        <tr><td>Average petition prep time</td><td>3–5 hours</td><td>25 minutes</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- QUOTES -->
+<section class="quotes">
+  <div class="quotes-body">
+    <div class="section-head"><span class="tag">Early Access</span><h2>Notes from <em>private beta firms.</em></h2></div>
+    <div class="q-grid">
+      <div class="q"><blockquote>We went from 80 petitions a month to 200 without adding a single paralegal. The means-test optimization alone paid for the subscription ten times over.</blockquote><div class="q-author"><div class="q-avatar">MP</div><div><div class="m">Managing partner</div><div class="s">High-volume Ch.7 practice · Texas</div></div></div></div>
+      <div class="q"><blockquote>My team used to spend four hours per petition on data entry. Now they spend twenty minutes reviewing what the system already built.</blockquote><div class="q-author"><div class="q-avatar">SP</div><div><div class="m">Senior paralegal</div><div class="s">Consumer bankruptcy · Florida</div></div></div></div>
+      <div class="q"><blockquote>The trustee pattern feature is something I didn't know I needed. We caught two potential objections before filing last week.</blockquote><div class="q-author"><div class="q-avatar">BA</div><div><div class="m">Bankruptcy attorney</div><div class="s">Solo practitioner · Ohio</div></div></div></div>
+      <div class="q"><blockquote>It doesn't feel like software. It feels like a really careful junior associate who never gets tired and never misreads a tax return.</blockquote><div class="q-author"><div class="q-avatar">PM</div><div><div class="m">Practice manager</div><div class="s">Regional firm · Georgia</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="pricing-body">
+    <div class="section-head"><span class="tag">Pricing</span><h2>One number. <em>The whole firm.</em></h2></div>
+    <div class="price-card">
+      <div class="price-main">
+        <div>
+          <div class="price-label">Firm — All‑access</div>
+          <div class="price-num"><span class="cur">$</span>3<span class="k">k</span></div>
+          <div class="price-unit">per firm, per month.<br>Unlimited seats. Unlimited petitions.</div>
+        </div>
+        <div class="price-foot">
+          <a href="#" class="btn btn-primary">Book a demo <span class="arrow">→</span></a>
+          <a href="#" class="btn btn-ghost">Talk to sales</a>
+        </div>
+      </div>
+      <div class="price-detail">
+        <h4>What's included for bankruptcy firms</h4>
+        <ul>
+          <li>Unlimited petitions across Chapter 7 &amp; 13</li>
+          <li>Unlimited seats for attorneys, paralegals, intake staff</li>
+          <li>Means-test optimizer &amp; deduction sweep</li>
+          <li>Trustee pattern analysis for your local districts</li>
+          <li>District-aware formatting across all 90+ districts</li>
+          <li>ECF-ready bundle export &amp; direct filing integration</li>
+          <li>Case pipeline dashboard with readiness scoring</li>
+          <li>Dedicated onboarding &amp; priority support</li>
+          <li>Add PI or Estate engines — same $3k, no extra</li>
+        </ul>
+        <div class="price-note">
+          Month-to-month. No per-seat fees. No per-petition fees.<br>
+          14-day trial on your own case data.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL -->
+<section class="final">
+  <div class="final-inner">
+    <span class="mono">— One afternoon to try it. One demo to decide.</span>
+    <h2>Give your paralegals<br><em>their afternoons back.</em></h2>
+    <p>Bring a real client file to the demo. We'll draft the petition live — start to docket-ready — while you watch.</p>
+    <div class="final-cta">
+      <a href="#" class="btn btn-primary">Book a 15-min demo <span class="arrow">→</span></a>
+      <a href="mailto:hello@trytabula.ai" class="btn btn-ghost">hello@trytabula.ai</a>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="foot-top">
+    <div class="foot-brand"><div class="flogo-big">Tabula</div><p>An AI-native workspace for attorneys. Built with — and tested against — high-volume firms.</p></div>
+    <div class="foot-col"><h5>Practices</h5><ul><li><a href="bankruptcy.html">Bankruptcy</a></li><li><a href="personal-injury.html">Personal Injury</a></li><li><a href="estate-admin.html">Estate Admin</a></li></ul></div>
+    <div class="foot-col"><h5>Company</h5><ul><li><a href="#">About</a></li><li><a href="#">Careers</a></li><li><a href="#">Contact</a></li></ul></div>
+    <div class="foot-col"><h5>Resources</h5><ul><li><a href="#">Changelog</a></li><li><a href="#">Security</a></li><li><a href="#">Status</a></li></ul></div>
+    <div class="foot-col"><h5>Legal</h5><ul><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li><li><a href="#">SOC 2</a></li></ul></div>
+  </div>
+  <div class="foot-bottom"><span>© 2026 Tabula · All rights reserved</span><span>v 4.20.26</span></div>
+</footer>
+
+<div id="tweaks" aria-hidden="true">
+  <h5>Tweaks</h5>
+  <div class="tw-row"><label>Accent hue</label>
+    <div class="tw-swatches" id="tw-hue">
+      <div class="tw-sw active" data-h="50" style="background:oklch(0.62 0.15 50)"></div>
+      <div class="tw-sw" data-h="28" style="background:oklch(0.62 0.15 28)"></div>
+      <div class="tw-sw" data-h="150" style="background:oklch(0.62 0.15 150)"></div>
+      <div class="tw-sw" data-h="240" style="background:oklch(0.62 0.15 240)"></div>
+      <div class="tw-sw" data-h="300" style="background:oklch(0.62 0.15 300)"></div>
+    </div>
+  </div>
+  <div class="tw-row"><label>Docket animation</label>
+    <div class="tw-seg" id="tw-anim"><button class="on" data-v="on">On</button><button data-v="off">Off</button></div>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+</body>
+</html>

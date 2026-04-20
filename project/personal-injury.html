@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tabula for Personal Injury — From records to demand, fast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  :root { /*EDITMODE-BEGIN*/ --accent-h: 28; /*EDITMODE-END*/ }
+
+  .compare { padding: 0 48px 96px; background: var(--paper-2); }
+  .compare-body { max-width: 1100px; margin: 0 auto; }
+  table.compare-table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 32px; background: var(--paper); border: 1px solid var(--rule); }
+  table.compare-table th { text-align: left; padding: 16px 20px; font-family: var(--mono); font-size: 11px; color: var(--mute); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 500; border-bottom: 1px solid var(--rule); }
+  table.compare-table th:nth-child(2) { text-align: center; font-family: var(--serif); font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--mute); }
+  table.compare-table th:nth-child(3) { text-align: center; font-family: var(--serif); font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--accent-ink); background: var(--accent-bg); }
+  table.compare-table td { padding: 14px 20px; font-size: 14px; border-bottom: 1px solid var(--rule-soft); }
+  table.compare-table tr:last-child td { border-bottom: 0; }
+  table.compare-table td:first-child { color: var(--ink); font-weight: 500; }
+  table.compare-table td:nth-child(2) { text-align: center; color: var(--mute); font-family: var(--mono); font-size: 12px; }
+  table.compare-table td:nth-child(3) { text-align: center; color: var(--ink); font-family: var(--mono); font-size: 12px; background: color-mix(in oklch, var(--accent-bg) 40%, var(--paper)); }
+
+  .quotes { padding: 0 48px 96px; }
+  .quotes-body { max-width: 1500px; margin: 0 auto; }
+  .q-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; border-top: 1px solid var(--rule); }
+  .q { padding: 48px 40px; border-right: 1px solid var(--rule-soft); border-bottom: 1px solid var(--rule-soft); }
+  .q:nth-child(2n) { border-right: 0; }
+  .q:nth-last-child(-n+2) { border-bottom: 0; }
+  .q blockquote { font-family: var(--serif); font-weight: 400; font-size: 24px; line-height: 1.3; letter-spacing: -0.015em; color: var(--ink); max-width: 42ch; }
+  .q blockquote::before { content: '“'; color: var(--accent); margin-right: 4px; font-size: 28px; }
+  .q blockquote::after { content: '”'; color: var(--accent); margin-left: 2px; font-size: 28px; }
+  .q-author { display: flex; align-items: center; gap: 14px; margin-top: 28px; }
+  .q-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--paper-2); border: 1px solid var(--rule); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 14px; color: var(--ink-2); }
+  .q-author .m { font-size: 13px; font-weight: 500; color: var(--ink); }
+  .q-author .s { font-family: var(--mono); font-size: 10px; color: var(--mute); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
+
+  #tweaks { position: fixed; right: 24px; bottom: 24px; width: 280px; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 16px 48px color-mix(in oklch, var(--ink) 18%, transparent); padding: 16px; z-index: 999; font-family: var(--sans); display: none; }
+  #tweaks.on { display: block; }
+  #tweaks h5 { font-family: var(--mono); font-size: 10px; color: var(--mute); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--rule-soft); }
+  .tw-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .tw-row label { font-family: var(--mono); font-size: 10px; color: var(--mute); letter-spacing: 0.08em; text-transform: uppercase; }
+  .tw-swatches { display: flex; gap: 6px; }
+  .tw-sw { flex: 1; height: 28px; border-radius: 4px; border: 1.5px solid transparent; cursor: pointer; }
+  .tw-sw.active { border-color: var(--ink); }
+  .tw-seg { display: flex; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+  .tw-seg button { flex: 1; padding: 6px 4px; font-size: 11px; color: var(--ink-2); background: var(--paper); border-right: 1px solid var(--rule); }
+  .tw-seg button:last-child { border-right: 0; }
+  .tw-seg button.on { background: var(--ink); color: var(--paper); }
+
+  @media (max-width: 1100px) {
+    .compare, .quotes { padding-left: 28px; padding-right: 28px; }
+    .q-grid { grid-template-columns: 1fr; }
+    .q:nth-child(2n) { border-right: 0; border-bottom: 1px solid var(--rule-soft); }
+  }
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <div class="nav-inner">
+    <div style="display:flex;align-items:center;">
+      <a href="index.html" class="logo">Tabula<span class="logo-dot"></span></a>
+      <span class="practice-pill"><span class="d"></span>For Personal Injury</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#features">Capabilities</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <div class="nav-right">
+      <div class="switcher">
+        <button class="switcher-trigger">Switch practice <span class="caret">▾</span></button>
+        <div class="switcher-menu">
+          <a href="index.html"><div><div class="t">All practices</div><div class="s">Overview</div></div></a>
+          <a href="bankruptcy.html"><div><div class="t">Bankruptcy</div><div class="s">Ch. 7 &amp; 13 petitions</div></div></a>
+          <a href="personal-injury.html" class="current"><div><div class="t">Personal injury</div><div class="s">Demand · lien · settlement</div></div></a>
+          <a href="estate-admin.html"><div><div class="t">Estate admin</div><div class="s">Probate · inventory · accounting</div></div></a>
+        </div>
+      </div>
+      <a href="#pricing" class="btn btn-primary">Book a demo <span class="arrow">→</span></a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-shell">
+    <div class="hero-left">
+      <div class="hero-kicker"><span class="kicker-pulse"></span>Tabula · Personal injury engine · MVA · Premises · Product</div>
+      <h1 class="display">Eighteen months of records,<br><em>read in</em> <span class="under">eleven minutes.</span></h1>
+      <p class="hero-sub">Tabula ingests the ER report, the orthopedic notes, and the physical therapy logs — builds the chronology, summarizes the specials, reconciles the liens, and drafts the demand. You review, sign, and send.</p>
+      <div class="hero-cta">
+        <a href="#pricing" class="btn btn-primary">Book a 15-min demo <span class="arrow">→</span></a>
+        <a href="#how" class="btn btn-ghost">See it work</a>
+      </div>
+      <div class="hero-strip">
+        <div class="strip-item"><div class="n">11<sup>min</sup></div><div class="l">Record chrono avg.</div></div>
+        <div class="strip-item"><div class="n">$21<sup>k</sup></div><div class="l">Avg. lien recovery</div></div>
+        <div class="strip-item"><div class="n">3.1<sup>×</sup></div><div class="l">Demands per attorney</div></div>
+      </div>
+    </div>
+
+    <aside class="docket" aria-label="Live case example">
+      <div class="docket-head">
+        <span class="t">Case · Live draft</span>
+        <span class="live"><span class="d"></span>In progress</span>
+      </div>
+      <div class="docket-case">
+        <div class="case-no">MVA · Rear-end · 03/14/2025</div>
+        <div class="case-name">Alvarez v. FreightCo Logistics</div>
+        <div class="case-meta">
+          <span class="pill">Policy: $1M/$1M</span>
+          <span class="pill">Specials $82,440</span>
+          <span class="pill">MMI reached</span>
+        </div>
+      </div>
+      <div class="docket-steps" id="docketSteps">
+        <div class="dstep" data-state="done"><div class="dstep-num">01</div><div class="dstep-body"><h4>14 record sets ingested</h4><p>ER, primary care, ortho, PT, imaging, billing — 2,314 pages.</p></div><div class="dstep-state">✓ done</div></div>
+        <div class="dstep" data-state="done"><div class="dstep-num">02</div><div class="dstep-body"><h4>Medical chronology built</h4><p>186 entries, date-ordered, provider-linked with citations.</p></div><div class="dstep-state">✓ done</div></div>
+        <div class="dstep" data-state="active"><div class="dstep-num">03</div><div class="dstep-body"><h4>Reconciling liens</h4><p>Medicare · BCBS ERISA · hospital UM · PT provider…</p></div><div class="dstep-state">● running</div></div>
+        <div class="dstep" data-state="pending"><div class="dstep-num">04</div><div class="dstep-body"><h4>Drafting demand letter</h4><p>Carrier-specific tone, policy-limit theory, specials table.</p></div><div class="dstep-state">queued</div></div>
+        <div class="dstep" data-state="pending"><div class="dstep-num">05</div><div class="dstep-body"><h4>Settlement distribution model</h4><p>Net-to-client after fees, costs, reduced liens.</p></div><div class="dstep-state">queued</div></div>
+      </div>
+      <div class="docket-foot">
+        <span>Elapsed</span>
+        <span class="foot-timer"><span class="n" id="docketTimer" data-seed="513">00:08:33</span></span>
+        <span>Est. · 18m</span>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="problem">
+  <div class="section-head">
+    <span class="tag">The problem</span>
+    <h2>Every case drowns in paper.<br><em>The bigger the injury, the bigger the pile.</em></h2>
+  </div>
+  <div class="pain-cols">
+    <div class="side">Where cases stall</div>
+    <div class="pain"><div class="num">— 01</div><h3>Chronologies built<br><em>with highlighters</em></h3><p>A paralegal reads 2,000 pages of records, tabs relevant visits, and rebuilds the timeline in a Word doc. Then does it again when the next record set arrives.</p></div>
+    <div class="pain"><div class="num">— 02</div><h3>Liens that<br><em>eat the settlement</em></h3><p>Medicare, ERISA, state Medicaid, hospital UM, PT providers — every one needs reconciliation and negotiation. Miss one and you owe it out of your fee.</p></div>
+    <div class="pain"><div class="num">— 03</div><h3>Demands written<br><em>from scratch, weekly</em></h3><p>Every attorney on the team writes the same demand structure, over and over. The narrative changes. The math is the same. The format is the same.</p></div>
+  </div>
+</section>
+
+<section class="workflow" id="how">
+  <div class="section-head">
+    <span class="tag">How it works</span>
+    <h2>From a USB stick of records <em>to a demand ready to send.</em></h2>
+  </div>
+  <div class="wf-body">
+    <div class="wf-grid">
+      <div class="wf-steps" id="wfSteps">
+        <div class="wf-step on" data-step="0"><div class="nidx">01</div><div><h4>Upload the file</h4><p>Every record set, bill, insurance correspondence — any format, any provider.</p><div class="eta">~20 seconds</div></div></div>
+        <div class="wf-step" data-step="1"><div class="nidx">02</div><div><h4>Build the chronology</h4><p>Every entry date-ordered, provider-linked, cited back to the page.</p><div class="eta">~2 minutes</div></div></div>
+        <div class="wf-step" data-step="2"><div class="nidx">03</div><div><h4>Reconcile liens &amp; bills</h4><p>Medicare, ERISA, Medicaid, hospital, PT — matched against the file.</p><div class="eta">~4 minutes</div></div></div>
+        <div class="wf-step" data-step="3"><div class="nidx">04</div><div><h4>Draft demand &amp; distribution</h4><p>Carrier-specific letter, specials table, net-to-client model.</p><div class="eta">~10 minutes</div></div></div>
+      </div>
+
+      <div class="wf-panel">
+        <div class="wf-panel-bar">
+          <div class="tabs"><button class="wf-tab on">terminal</button><button class="wf-tab">form</button><button class="wf-tab">pdf</button></div>
+          <span class="path">~/cases/alvarez · draft</span>
+        </div>
+        <div class="wf-panel-body" id="wfPanel">
+          <div class="panel on" data-panel="0">
+            <span class="c-dim">// intake/ingest — alvarez_c</span><br><br>
+            <span class="c-wt">Parsing 14 record sets…</span><br>
+            <span class="c-hl">→</span> mercy_er.pdf <span class="c-dim">—</span> <span class="c-ok">1 admission · 184 pp</span><br>
+            <span class="c-hl">→</span> ortho_wallace.pdf <span class="c-dim">—</span> <span class="c-ok">8 visits · 47 pp</span><br>
+            <span class="c-hl">→</span> pt_kinetic.pdf <span class="c-dim">—</span> <span class="c-ok">36 sessions · 412 pp</span><br>
+            <span class="c-hl">→</span> imaging_mri.pdf <span class="c-dim">—</span> <span class="c-ok">3 studies · L4-L5 herniation</span><br>
+            <span class="c-hl">→</span> billing_all.pdf <span class="c-dim">—</span> <span class="c-ok">$82,440 specials</span><br><br>
+            <span class="c-ok">✓ 2,314 pp · 14 sources · 186 datable events<span class="caret"></span></span>
+          </div>
+          <div class="panel" data-panel="1">
+            <span class="c-dim">// chronology · Alvarez v. FreightCo</span><br><br>
+            <span class="c-hl">03/14/25</span> <span class="c-wt">Mercy ER</span> <span class="c-dim">·</span> cervical, lumbar strain · CT neg.<br>
+            <span class="c-hl">03/21/25</span> <span class="c-wt">Wallace Ortho</span> <span class="c-dim">·</span> LBP, 7/10 · PT referral<br>
+            <span class="c-hl">04/02/25</span> <span class="c-wt">Kinetic PT</span> <span class="c-dim">·</span> eval · 36 sessions<br>
+            <span class="c-hl">05/18/25</span> <span class="c-wt">Imaging</span> <span class="c-dim">·</span> MRI L4-L5 herniation w/ impingement<br>
+            <span class="c-hl">07/29/25</span> <span class="c-wt">Wallace Ortho</span> <span class="c-dim">·</span> epidural injection #1<br>
+            <span class="c-hl">11/14/25</span> <span class="c-wt">Wallace Ortho</span> <span class="c-dim">·</span> MMI declared · 8% WPI<br><br>
+            <span class="c-ok">✓ 186 entries · every line cited to page<span class="caret"></span></span>
+          </div>
+          <div class="panel" data-panel="2">
+            <span class="c-dim">// lien reconciliation</span><br><br>
+            <span class="c-wt">Medicare (§1395y)</span> <span class="c-dim">........</span> <span class="c-hl">$4,218.40</span> · negotiable<br>
+            <span class="c-wt">BCBS (ERISA, self-fund)</span> <span class="c-dim">.</span> <span class="c-hl">$18,720.00</span> · fiduciary<br>
+            <span class="c-wt">Mercy Hospital UM</span> <span class="c-dim">........</span> <span class="c-hl">$12,400.00</span> · reducible<br>
+            <span class="c-wt">Kinetic PT</span> <span class="c-dim">.................</span> <span class="c-hl">$8,240.00</span> · billed / unpaid<br>
+            <span class="c-wt">Wallace Ortho</span> <span class="c-dim">.............</span> <span class="c-hl">$14,100.00</span> · billed / unpaid<br><br>
+            <span class="c-ok">✓ Projected reduction · $21,400 (28% of lien stack)<span class="caret"></span></span>
+          </div>
+          <div class="panel" data-panel="3">
+            <span class="c-dim">// demand package</span><br><br>
+            <span class="c-wt">Carrier</span> <span class="c-dim">·</span> <span class="c-hl">Liberty Mutual · Adjuster: Perez</span><br>
+            <span class="c-wt">Policy limit</span> <span class="c-dim">·</span> <span class="c-hl">$1,000,000</span><br>
+            <span class="c-wt">Specials</span> <span class="c-dim">·</span> $82,440<br>
+            <span class="c-wt">Lost wages</span> <span class="c-dim">·</span> $14,820 (11 weeks)<br>
+            <span class="c-wt">General damages range</span> <span class="c-dim">·</span> <span class="c-hl">$280k – $420k</span><br><br>
+            <span class="c-dim">// attorney flags</span><br>
+            <span class="c-hl">⚠</span> Confirm gap 05/18 → 07/29 — vacation or decline?<br>
+            <span class="c-hl">⚠</span> Verify 8% WPI; MMI letter dated 11/14<br><br>
+            <span class="c-ok">✓ 27-page demand · specials table · cited chronology<span class="caret"></span></span>
+          </div>
+        </div>
+        <div class="wf-panel-foot">
+          <span>Step <span id="wfIdx">01</span> / 04</span>
+          <div class="wf-progress"><div class="wf-progress-bar" id="wfBar"></div></div>
+          <span>Auto-advance</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <div class="section-head">
+    <span class="tag">Capabilities</span>
+    <h2>Everything between <em>intake and settlement.</em></h2>
+  </div>
+  <div class="feat-body">
+    <div class="feat-list">
+      <div class="feat">
+        <div class="feat-idx">F.01</div>
+        <div class="feat-title"><h3>Record <em>intelligence</em></h3></div>
+        <div class="feat-desc">Handwritten nurse notes, OCR'd scans, native-PDF EHR exports. Tabula reads them all, extracts encounters, diagnoses, CPT codes, and billing, and links everything to the page it came from.</div>
+        <ul class="feat-what"><li>Any format, any provider</li><li>CPT, ICD-10, WPI codes captured</li><li>Every entry citeable to source</li></ul>
+      </div>
+      <div class="feat">
+        <div class="feat-idx">F.02</div>
+        <div class="feat-title"><h3>Chronology <em>&amp; gap analysis</em></h3></div>
+        <div class="feat-desc">Date-ordered treatment timeline across every provider, with automatic flags for gaps in treatment, missed appointments, and inconsistencies between providers — before opposing counsel finds them.</div>
+        <ul class="feat-what"><li>Provider-by-provider view</li><li>Gap &amp; inconsistency flags</li><li>Exportable exhibit format</li></ul>
+      </div>
+      <div class="feat">
+        <div class="feat-idx">F.03</div>
+        <div class="feat-title"><h3>Lien <em>tracker</em></h3></div>
+        <div class="feat-desc">Medicare (CMS), ERISA plans, state Medicaid, hospital UM liens, provider balances. Tabula builds the full stack, tracks conditional payments, and drafts reduction requests tailored to each lienholder.</div>
+        <ul class="feat-what"><li>Medicare conditional payments</li><li>ERISA self-funded vs. insured</li><li>Reduction templates by lien type</li></ul>
+      </div>
+      <div class="feat">
+        <div class="feat-idx">F.04</div>
+        <div class="feat-title"><h3>Demand <em>drafting</em></h3></div>
+        <div class="feat-desc">Carrier-specific tone and structure, specials table, chronology exhibit, liability theory, damages analysis. Time-limit and policy-limit demands supported with the record-backed facts already assembled.</div>
+        <ul class="feat-what"><li>Per-carrier templates</li><li>Policy-limit &amp; time-limit demands</li><li>Exhibits auto-compiled</li></ul>
+      </div>
+      <div class="feat">
+        <div class="feat-idx">F.05</div>
+        <div class="feat-title"><h3>Settlement <em>distribution</em></h3></div>
+        <div class="feat-desc">Model the net-to-client on every offer. Contingency fee, costs, reduced liens, medical holds — the math is transparent, the client sheet is one click away.</div>
+        <ul class="feat-what"><li>What-if on every offer</li><li>Per-state fee-structure rules</li><li>Clear client handout</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="compare">
+  <div class="compare-body">
+    <div class="section-head">
+      <span class="tag">Not another case management tool</span>
+      <h2>Why teams switch <em>from the usual stack.</em></h2>
+    </div>
+    <table class="compare-table">
+      <thead><tr><th>Capability</th><th>Legacy CMS</th><th>Tabula</th></tr></thead>
+      <tbody>
+        <tr><td>Medical record ingestion</td><td>Manual tabs &amp; notes</td><td>Automatic · cited</td></tr>
+        <tr><td>Chronology build</td><td>Paralegal + Word</td><td>In minutes, sourced</td></tr>
+        <tr><td>Gap / inconsistency flags</td><td>On you to find</td><td>Automatic</td></tr>
+        <tr><td>Lien reconciliation</td><td>Spreadsheet</td><td>Per-type workflows</td></tr>
+        <tr><td>Demand letter drafting</td><td>Paste from old case</td><td>From this file's record</td></tr>
+        <tr><td>Average demand prep</td><td>15–25 hours</td><td>Under 3 hours</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="quotes">
+  <div class="quotes-body">
+    <div class="section-head"><span class="tag">Early access</span><h2>Notes from <em>private beta firms.</em></h2></div>
+    <div class="q-grid">
+      <div class="q"><blockquote>Our average time from MMI to demand went from eleven weeks to twelve days. The bottleneck wasn't the attorneys — it was everything before the attorney.</blockquote><div class="q-author"><div class="q-avatar">MP</div><div><div class="m">Managing partner</div><div class="s">PI firm · Florida</div></div></div></div>
+      <div class="q"><blockquote>It found a Medicare conditional payment we'd missed and a self-funded ERISA plan we had wrong. That one case paid for the year.</blockquote><div class="q-author"><div class="q-avatar">LM</div><div><div class="m">Lien manager</div><div class="s">Regional injury firm · Georgia</div></div></div></div>
+      <div class="q"><blockquote>Every demand used to read the same because we'd paste from the last one. Now each demand reads like we actually read this file — because we did, faster.</blockquote><div class="q-author"><div class="q-avatar">TA</div><div><div class="m">Trial attorney</div><div class="s">MVA practice · Texas</div></div></div></div>
+      <div class="q"><blockquote>The chronology exhibit alone is worth it. Defense counsel knows we aren't missing anything anymore, and offers come in higher.</blockquote><div class="q-author"><div class="q-avatar">PP</div><div><div class="m">Plaintiffs' partner</div><div class="s">Mass tort &amp; MVA · California</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="pricing" id="pricing">
+  <div class="pricing-body">
+    <div class="section-head"><span class="tag">Pricing</span><h2>One number. <em>The whole firm.</em></h2></div>
+    <div class="price-card">
+      <div class="price-main">
+        <div>
+          <div class="price-label">Firm — All-access</div>
+          <div class="price-num"><span class="cur">$</span>3<span class="k">k</span></div>
+          <div class="price-unit">per firm, per month.<br>Unlimited seats. Unlimited cases.</div>
+        </div>
+        <div class="price-foot">
+          <a href="#" class="btn btn-primary">Book a demo <span class="arrow">→</span></a>
+          <a href="#" class="btn btn-ghost">Talk to sales</a>
+        </div>
+      </div>
+      <div class="price-detail">
+        <h4>What's included for PI firms</h4>
+        <ul>
+          <li>Unlimited cases across MVA, premises, product</li>
+          <li>Unlimited seats — attorneys, paralegals, intake, lien staff</li>
+          <li>Record intelligence with automatic chronology</li>
+          <li>Lien tracker — Medicare, ERISA, Medicaid, hospital, provider</li>
+          <li>Demand drafting with per-carrier templates</li>
+          <li>Settlement distribution modeling</li>
+          <li>Case pipeline dashboard with readiness scoring</li>
+          <li>Dedicated onboarding &amp; priority support</li>
+          <li>Add Bankruptcy or Estate engines — same $3k, no extra</li>
+        </ul>
+        <div class="price-note">
+          Month-to-month. No per-seat fees. No per-case fees.<br>
+          14-day trial on your own case data.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="final-inner">
+    <span class="mono">— One afternoon to try it. One demo to decide.</span>
+    <h2>Send the demand<br><em>before the holiday.</em></h2>
+    <p>Bring a real file. We'll build the chronology, reconcile the liens, and draft the demand — live, in the time it takes to finish coffee.</p>
+    <div class="final-cta">
+      <a href="#" class="btn btn-primary">Book a 15-min demo <span class="arrow">→</span></a>
+      <a href="mailto:hello@trytabula.ai" class="btn btn-ghost">hello@trytabula.ai</a>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="foot-top">
+    <div class="foot-brand"><div class="flogo-big">Tabula</div><p>An AI-native workspace for attorneys. Built with — and tested against — high-volume firms.</p></div>
+    <div class="foot-col"><h5>Practices</h5><ul><li><a href="bankruptcy.html">Bankruptcy</a></li><li><a href="personal-injury.html">Personal Injury</a></li><li><a href="estate-admin.html">Estate Admin</a></li></ul></div>
+    <div class="foot-col"><h5>Company</h5><ul><li><a href="#">About</a></li><li><a href="#">Careers</a></li><li><a href="#">Contact</a></li></ul></div>
+    <div class="foot-col"><h5>Resources</h5><ul><li><a href="#">Changelog</a></li><li><a href="#">Security</a></li><li><a href="#">Status</a></li></ul></div>
+    <div class="foot-col"><h5>Legal</h5><ul><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li><li><a href="#">SOC 2</a></li></ul></div>
+  </div>
+  <div class="foot-bottom"><span>© 2026 Tabula · All rights reserved</span><span>v 4.20.26</span></div>
+</footer>
+
+<div id="tweaks" aria-hidden="true">
+  <h5>Tweaks</h5>
+  <div class="tw-row"><label>Accent hue</label>
+    <div class="tw-swatches" id="tw-hue">
+      <div class="tw-sw" data-h="50" style="background:oklch(0.62 0.15 50)"></div>
+      <div class="tw-sw active" data-h="28" style="background:oklch(0.62 0.15 28)"></div>
+      <div class="tw-sw" data-h="150" style="background:oklch(0.62 0.15 150)"></div>
+      <div class="tw-sw" data-h="240" style="background:oklch(0.62 0.15 240)"></div>
+      <div class="tw-sw" data-h="300" style="background:oklch(0.62 0.15 300)"></div>
+    </div>
+  </div>
+  <div class="tw-row"><label>Docket animation</label>
+    <div class="tw-seg" id="tw-anim"><button class="on" data-v="on">On</button><button data-v="off">Off</button></div>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+</body>
+</html>

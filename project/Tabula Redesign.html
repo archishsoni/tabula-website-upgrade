@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tabula — Bankruptcy petitions, ready for the docket</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /*EDITMODE-BEGIN*/
+    --accent-h: 50;
+    /*EDITMODE-END*/
+  }
+  :root {
+    --ink:        oklch(0.18 0.01 240);
+    --ink-2:      oklch(0.32 0.01 240);
+    --mute:       oklch(0.55 0.008 240);
+    --rule:       oklch(0.86 0.005 240);
+    --rule-soft:  oklch(0.92 0.004 240);
+    --paper:      oklch(0.975 0.004 240);
+    --paper-2:    oklch(0.955 0.005 240);
+    --chip:       oklch(0.93 0.005 240);
+    --accent:     oklch(0.62 0.15 var(--accent-h));
+    --accent-ink: oklch(0.32 0.12 var(--accent-h));
+    --accent-bg:  oklch(0.96 0.03 var(--accent-h));
+
+    --serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+    --sans:  'Geist', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --mono:  'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    background: var(--paper);
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  ::selection { background: var(--accent); color: var(--paper); }
+
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+  /* ─── Layout primitives ─── */
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 0 48px; }
+  .grid-12 { display: grid; grid-template-columns: repeat(12, 1fr); gap: 32px; }
+
+  .mono   { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+  .serif  { font-family: var(--serif); font-weight: 400; letter-spacing: -0.02em; }
+  .italic { font-style: italic; font-weight: 300; color: var(--mute); }
+
+  /* ─── Nav ─── */
+  nav.top {
+    position: sticky; top: 0; z-index: 60;
+    background: color-mix(in oklch, var(--paper) 85%, transparent);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .nav-inner {
+    display: grid;
+    grid-template-columns: 200px 1fr auto;
+    align-items: center;
+    padding: 18px 48px;
+    gap: 40px;
+  }
+  .logo {
+    font-family: var(--serif);
+    font-size: 22px;
+    letter-spacing: -0.02em;
+    display: flex; align-items: baseline; gap: 10px;
+  }
+  .logo-dot {
+    width: 6px; height: 6px; background: var(--accent);
+    border-radius: 50%; display: inline-block;
+    transform: translateY(-2px);
+  }
+  .nav-links { display: flex; gap: 28px; justify-content: center; }
+  .nav-links a {
+    font-size: 13px; color: var(--ink-2);
+    position: relative; padding: 6px 0;
+  }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-right { display: flex; gap: 12px; align-items: center; }
+
+  /* ─── Buttons ─── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 11px 18px;
+    font-size: 13px; font-weight: 500;
+    border-radius: 2px;
+    transition: all 160ms ease;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--ink); color: var(--paper); }
+  .btn-primary:hover { background: var(--accent-ink); }
+  .btn-primary .arrow { transition: transform 160ms; }
+  .btn-primary:hover .arrow { transform: translateX(3px); }
+  .btn-ghost { color: var(--ink); border: 1px solid var(--rule); }
+  .btn-ghost:hover { border-color: var(--ink); }
+  .btn-text { color: var(--ink); font-size: 13px; padding: 8px 0; }
+  .btn-text::after {
+    content: '↗'; margin-left: 6px; color: var(--mute);
+    transition: transform 160ms;
+  }
+  .btn-text:hover::after { transform: translate(2px, -2px); color: var(--accent); }
+
+  /* ─── Section header pattern ─── */
+  .section-head {
+    display: grid; grid-template-columns: 200px 1fr;
+    gap: 40px; align-items: baseline;
+    padding: 96px 0 48px;
+    border-top: 1px solid var(--rule-soft);
+  }
+  .section-head .tag {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--mute); letter-spacing: 0.1em; text-transform: uppercase;
+    padding-top: 8px;
+  }
+  .section-head .tag::before {
+    content: ''; display: inline-block;
+    width: 16px; height: 1px; background: var(--ink);
+    vertical-align: middle; margin-right: 10px;
+  }
+  .section-head h2 {
+    font-family: var(--serif); font-weight: 400;
+    font-size: clamp(36px, 4.5vw, 56px);
+    line-height: 1.04; letter-spacing: -0.025em;
+    max-width: 900px;
+  }
+  .section-head h2 em { font-style: italic; color: var(--mute); font-weight: 300; }
+
+  /* ══════════════════════════════════════════════
+     HERO
+     ══════════════════════════════════════════════ */
+  .hero { padding: 40px 48px 0; position: relative; }
+  .hero-shell {
+    display: grid;
+    grid-template-columns: 1fr 460px;
+    gap: 64px;
+    max-width: 1400px; margin: 0 auto;
+    padding-top: 48px;
+    min-height: calc(100vh - 120px);
+  }
+  .hero-left { display: flex; flex-direction: column; justify-content: center; padding-bottom: 40px; }
+
+  .hero-kicker {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--mono); font-size: 11px;
+    color: var(--ink-2); text-transform: uppercase;
+    letter-spacing: 0.12em;
+    padding: 6px 12px 6px 8px;
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    border-radius: 100px;
+    width: fit-content;
+    margin-bottom: 32px;
+  }
+  .kicker-pulse {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+    box-shadow: 0 0 0 0 var(--accent);
+    animation: pulse 2.4s cubic-bezier(0.66, 0, 0, 1) infinite;
+  }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 color-mix(in oklch, var(--accent) 60%, transparent); }
+    70%  { box-shadow: 0 0 0 8px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+  }
+
+  h1.display {
+    font-family: var(--serif); font-weight: 400;
+    font-size: clamp(56px, 7.4vw, 112px);
+    line-height: 0.96;
+    letter-spacing: -0.035em;
+    max-width: 14ch;
+  }
+  h1.display em {
+    font-style: italic; font-weight: 300;
+    color: var(--ink-2);
+  }
+  h1.display .under {
+    display: inline-block; position: relative;
+  }
+  h1.display .under::after {
+    content: ''; position: absolute;
+    left: 0; right: 0; bottom: 6px;
+    height: 8px; background: var(--accent-bg);
+    z-index: -1;
+  }
+
+  .hero-sub {
+    font-size: 19px; line-height: 1.55;
+    color: var(--ink-2); font-weight: 300;
+    max-width: 46ch; margin-top: 32px;
+  }
+  .hero-cta { display: flex; gap: 12px; margin-top: 40px; align-items: center; }
+
+  .hero-strip {
+    margin-top: 56px; padding-top: 28px;
+    border-top: 1px solid var(--rule-soft);
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 40px; max-width: 620px;
+  }
+  .strip-item .n {
+    font-family: var(--serif); font-weight: 400;
+    font-size: 32px; letter-spacing: -0.02em; line-height: 1;
+  }
+  .strip-item .n sup { font-size: 14px; vertical-align: super; color: var(--mute); margin-left: 2px; }
+  .strip-item .l {
+    font-family: var(--mono); font-size: 10px;
+    color: var(--mute); text-transform: uppercase;
+    letter-spacing: 0.1em; margin-top: 10px;
+  }
+
+  /* ─── Hero right: Docket card ─── */
+  .docket {
+    align-self: stretch;
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    display: flex; flex-direction: column;
+    min-height: 600px;
+    position: relative;
+    overflow: hidden;
+  }
+  .docket::before {
+    content: ''; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(to right, color-mix(in oklch, var(--ink) 4%, transparent) 1px, transparent 1px);
+    background-size: 48px 100%;
+    pointer-events: none;
+    opacity: 0.6;
+  }
+  .docket-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--rule-soft);
+    display: flex; justify-content: space-between; align-items: center;
+    position: relative; z-index: 1;
+    background: color-mix(in oklch, var(--paper) 70%, transparent);
+  }
+  .docket-head .t {
+    font-family: var(--mono); font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.12em; color: var(--mute);
+  }
+  .docket-head .live {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-size: 10px; color: var(--accent-ink);
+    text-transform: uppercase; letter-spacing: 0.1em;
+  }
+  .live .d { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+
+  .docket-case {
+    padding: 24px 24px 20px;
+    border-bottom: 1px solid var(--rule-soft);
+    position: relative; z-index: 1;
+    background: color-mix(in oklch, var(--paper) 70%, transparent);
+  }
+  .case-no { font-family: var(--mono); font-size: 11px; color: var(--mute); letter-spacing: 0.08em; }
+  .case-name { font-family: var(--serif); font-size: 26px; font-weight: 400; letter-spacing: -0.02em; margin-top: 4px; }
+  .case-meta { display: flex; gap: 16px; margin-top: 10px; font-family: var(--mono); font-size: 11px; color: var(--ink-2); }
+  .case-meta .pill { padding: 2px 8px; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper); }
+
+  .docket-steps {
+    flex: 1;
+    padding: 24px; display: flex; flex-direction: column; gap: 2px;
+    position: relative; z-index: 1;
+  }
+  .dstep {
+    display: grid; grid-template-columns: 28px 1fr auto;
+    gap: 14px; align-items: flex-start;
+    padding: 12px 0;
+    border-bottom: 1px dashed var(--rule-soft);
+    transition: opacity 300ms;
+  }
+  .dstep:last-child { border-bottom: 0; }
+  .dstep-num {
+    font-family: var(--mono); font-size: 10px; color: var(--mute);
+    padding-top: 2px; letter-spacing: 0.08em;
+  }
+  .dstep-body h4 {
+    font-family: var(--serif); font-weight: 400; font-size: 16px;
+    letter-spacing: -0.01em; color: var(--ink);
+  }
+  .dstep-body p { font-size: 12.5px; color: var(--mute); margin-top: 2px; line-height: 1.45; }
+  .dstep-state {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--mute);
+    padding: 3px 8px; border-radius: 3px;
+    background: var(--chip);
+    white-space: nowrap;
+  }
+  .dstep[data-state="done"] .dstep-state { background: var(--accent-bg); color: var(--accent-ink); }
+  .dstep[data-state="active"] .dstep-state {
+    background: var(--ink); color: var(--paper);
+  }
+  .dstep[data-state="active"] .dstep-num { color: var(--ink); }
+  .dstep[data-state="pending"] { opacity: 0.45; }
+
+  .docket-foot {
+    padding: 14px 20px;
+    border-top: 1px solid var(--rule-soft);
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono); font-size: 10px;
+    color: var(--mute); letter-spacing: 0.08em; text-transform: uppercase;
+    position: relative; z-index: 1;
+    background: color-mix(in oklch, var(--paper) 70%, transparent);
+  }
+  .foot-timer .n { color: var(--ink); font-weight: 500; }
+
+  /* ══════════════════════════════════════════════
+     MARQUEE (firm logos placeholders)
+     ══════════════════════════════════════════════ */
+  .logos-row {
+    padding: 48px 48px;
+    border-top: 1px solid var(--rule-soft);
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .logos-inner {
+    display: grid; grid-template-columns: 200px 1fr;
+    gap: 40px; align-items: center;
+    max-width: 1400px; margin: 0 auto;
+  }
+  .logos-inner .label {
+    font-family: var(--mono); font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--mute);
+    padding-right: 24px; border-right: 1px solid var(--rule);
+  }
+  .logos-track {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 32px; align-items: center;
+  }
+  .flogo {
+    font-family: var(--serif); font-weight: 400;
+    font-size: 22px; color: var(--ink-2);
+    letter-spacing: -0.015em;
+    opacity: 0.65;
+    transition: opacity 200ms;
+    display: flex; align-items: baseline; gap: 6px;
+  }
+  .flogo:hover { opacity: 1; }
+  .flogo .amp { color: var(--mute); }
+  .flogo .small { font-family: var(--mono); font-size: 10px; color: var(--mute); margin-left: 4px; }
+
+  /* ══════════════════════════════════════════════
+     PROBLEM
+     ══════════════════════════════════════════════ */
+  .problem {
+    background: var(--ink); color: var(--paper);
+    padding: 0 48px 96px;
+    position: relative;
+  }
+  .problem .section-head {
+    border-top: 0;
+    padding-top: 96px;
+  }
+  .problem .section-head h2 { color: var(--paper); max-width: 1000px; }
+  .problem .section-head h2 em { color: color-mix(in oklch, var(--paper) 55%, var(--ink)); }
+  .problem .section-head .tag { color: color-mix(in oklch, var(--paper) 55%, var(--ink)); }
+  .problem .section-head .tag::before { background: var(--paper); }
+
+  .pain-cols {
+    max-width: 1400px; margin: 0 auto;
+    display: grid; grid-template-columns: 200px repeat(3, 1fr);
+    gap: 32px;
+  }
+  .pain-cols .side {
+    font-family: var(--mono); font-size: 10px;
+    color: color-mix(in oklch, var(--paper) 40%, var(--ink));
+    text-transform: uppercase; letter-spacing: 0.12em;
+    padding-top: 8px;
+  }
+  .pain {
+    padding: 28px 4px 0;
+    border-top: 1px solid color-mix(in oklch, var(--paper) 20%, var(--ink));
+  }
+  .pain .num {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    margin-bottom: 20px;
+  }
+  .pain h3 {
+    font-family: var(--serif); font-weight: 400;
+    font-size: 26px; letter-spacing: -0.015em;
+    line-height: 1.15;
+    margin-bottom: 16px;
+  }
+  .pain h3 em { font-style: italic; color: color-mix(in oklch, var(--paper) 55%, var(--ink)); font-weight: 300; }
+  .pain p {
+    font-size: 14.5px; line-height: 1.6;
+    color: color-mix(in oklch, var(--paper) 70%, var(--ink));
+    font-weight: 300;
+  }
+
+  /* ══════════════════════════════════════════════
+     WORKFLOW — interactive
+     ══════════════════════════════════════════════ */
+  .workflow { padding: 0 48px; }
+  .wf-body { max-width: 1400px; margin: 0 auto; padding-bottom: 96px; }
+  .wf-grid { display: grid; grid-template-columns: 320px 1fr; gap: 48px; }
+
+  .wf-steps { border-top: 1px solid var(--rule); }
+  .wf-step {
+    display: grid; grid-template-columns: 48px 1fr;
+    gap: 20px; align-items: flex-start;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--rule-soft);
+    cursor: pointer;
+    transition: all 200ms;
+    position: relative;
+  }
+  .wf-step::after {
+    content: ''; position: absolute; left: -16px; top: 50%;
+    width: 6px; height: 6px; background: var(--accent);
+    border-radius: 50%; opacity: 0;
+    transform: translateY(-50%) scale(0.5);
+    transition: all 200ms;
+  }
+  .wf-step.on::after { opacity: 1; transform: translateY(-50%) scale(1); }
+  .wf-step:hover { background: var(--paper-2); }
+  .wf-step .nidx {
+    font-family: var(--serif); font-size: 36px;
+    font-weight: 400; letter-spacing: -0.03em;
+    color: var(--rule); line-height: 1;
+    padding-top: 4px;
+    transition: color 200ms;
+  }
+  .wf-step.on .nidx { color: var(--accent); font-style: italic; }
+  .wf-step.done .nidx { color: var(--ink); }
+  .wf-step h4 {
+    font-family: var(--serif); font-weight: 400;
+    font-size: 22px; letter-spacing: -0.015em;
+    color: var(--mute);
+    transition: color 200ms;
+  }
+  .wf-step.on h4, .wf-step.done h4 { color: var(--ink); }
+  .wf-step p { font-size: 13px; color: var(--mute); margin-top: 6px; max-width: 32ch; line-height: 1.5; }
+  .wf-step .eta {
+    font-family: var(--mono); font-size: 10px; color: var(--mute);
+    text-transform: uppercase; letter-spacing: 0.08em; margin-top: 10px;
+  }
+  .wf-step.on .eta { color: var(--accent-ink); }
+
+  .wf-panel {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 4px;
+    overflow: hidden;
+    position: sticky; top: 90px;
+    align-self: start;
+    min-height: 560px;
+    display: flex; flex-direction: column;
+  }
+  .wf-panel-bar {
+    padding: 12px 18px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid color-mix(in oklch, var(--paper) 10%, var(--ink));
+  }
+  .wf-panel-bar .tabs { display: flex; gap: 2px; }
+  .wf-tab {
+    font-family: var(--mono); font-size: 10px;
+    padding: 5px 10px; color: color-mix(in oklch, var(--paper) 40%, var(--ink));
+    border-radius: 3px;
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .wf-tab.on { background: color-mix(in oklch, var(--paper) 10%, var(--ink)); color: var(--paper); }
+  .wf-panel-bar .path {
+    font-family: var(--mono); font-size: 10px;
+    color: color-mix(in oklch, var(--paper) 40%, var(--ink));
+  }
+
+  .wf-panel-body {
+    flex: 1; padding: 28px 32px;
+    font-family: var(--mono); font-size: 12.5px;
+    line-height: 1.95;
+    color: color-mix(in oklch, var(--paper) 65%, var(--ink));
+    position: relative;
+  }
+  .wf-panel-body .panel { display: none; }
+  .wf-panel-body .panel.on { display: block; animation: fadein 240ms ease; }
+  @keyframes fadein {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .wf-panel-body .c-dim  { color: color-mix(in oklch, var(--paper) 30%, var(--ink)); }
+  .wf-panel-body .c-ok   { color: oklch(0.75 0.14 150); }
+  .wf-panel-body .c-hl   { color: var(--accent); }
+  .wf-panel-body .c-wt   { color: var(--paper); }
+  .wf-panel-body .caret  { display: inline-block; width: 8px; height: 14px; background: var(--accent); vertical-align: -2px; animation: blink 1s step-end infinite; margin-left: 3px; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .wf-panel-foot {
+    padding: 12px 18px;
+    border-top: 1px solid color-mix(in oklch, var(--paper) 10%, var(--ink));
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono); font-size: 10px;
+    color: color-mix(in oklch, var(--paper) 40%, var(--ink));
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .wf-progress {
+    flex: 1; margin: 0 16px;
+    height: 2px; background: color-mix(in oklch, var(--paper) 10%, var(--ink));
+    position: relative; overflow: hidden;
+  }
+  .wf-progress-bar {
+    position: absolute; inset: 0;
+    background: var(--accent);
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 600ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  /* ══════════════════════════════════════════════
+     FEATURES — editorial layout
+     ══════════════════════════════════════════════ */
+  .features { padding: 0 48px 48px; }
+  .feat-body { max-width: 1400px; margin: 0 auto; padding-bottom: 48px; }
+
+  .feat-list { border-top: 1px solid var(--rule); }
+  .feat {
+    display: grid;
+    grid-template-columns: 80px 320px 1fr 1fr;
+    gap: 32px;
+    padding: 40px 0;
+    border-bottom: 1px solid var(--rule-soft);
+    align-items: start;
+    transition: background 200ms;
+  }
+  .feat:hover { background: color-mix(in oklch, var(--accent-bg) 40%, transparent); }
+  .feat-idx {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--mute); letter-spacing: 0.08em; padding-top: 8px;
+  }
+  .feat-title h3 {
+    font-family: var(--serif); font-weight: 400;
+    font-size: 30px; letter-spacing: -0.02em; line-height: 1.1;
+  }
+  .feat-title h3 em { font-style: italic; color: var(--mute); font-weight: 300; }
+  .feat-desc { font-size: 15px; color: var(--ink-2); line-height: 1.6; font-weight: 300; max-width: 48ch; padding-top: 8px; }
+  .feat-what {
+    font-family: var(--mono); font-size: 12px;
+    padding-top: 8px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .feat-what li {
+    display: flex; gap: 10px; align-items: flex-start;
+    color: var(--ink-2); letter-spacing: 0;
+    text-transform: none;
+  }
+  .feat-what li::before {
+    content: '→'; color: var(--accent); font-weight: 600;
+  }
+
+  /* ══════════════════════════════════════════════
+     COMPARISON table
+     ══════════════════════════════════════════════ */
+  .compare { padding: 0 48px 96px; background: var(--paper-2); }
+  .compare-body { max-width: 1100px; margin: 0 auto; }
+  .compare .section-head { padding-top: 96px; }
+  table.compare-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-top: 32px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+  }
+  table.compare-table th {
+    text-align: left;
+    padding: 16px 20px;
+    font-family: var(--mono); font-size: 11px;
+    color: var(--mute); text-transform: uppercase; letter-spacing: 0.1em;
+    font-weight: 500;
+    border-bottom: 1px solid var(--rule);
+  }
+  table.compare-table th:nth-child(2) { text-align: center; font-family: var(--serif); font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--mute); }
+  table.compare-table th:nth-child(3) {
+    text-align: center;
+    font-family: var(--serif); font-size: 14px;
+    text-transform: none; letter-spacing: 0;
+    color: var(--accent-ink);
+    background: var(--accent-bg);
+  }
+  table.compare-table td {
+    padding: 14px 20px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  table.compare-table tr:last-child td { border-bottom: 0; }
+  table.compare-table td:first-child { color: var(--ink); font-weight: 500; }
+  table.compare-table td:nth-child(2) { text-align: center; color: var(--mute); font-family: var(--mono); font-size: 12px; }
+  table.compare-table td:nth-child(3) {
+    text-align: center;
+    color: var(--ink); font-family: var(--mono); font-size: 12px;
+    background: color-mix(in oklch, var(--accent-bg) 40%, var(--paper));
+  }
+
+  /* ══════════════════════════════════════════════
+     TESTIMONIALS — editorial quotes
+     ══════════════════════════════════════════════ */
+  .quotes { padding: 0 48px 96px; }
+  .quotes-body { max-width: 1400px; margin: 0 auto; }
+  .q-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .q {
+    padding: 48px 40px;
+    border-right: 1px solid var(--rule-soft);
+    border-bottom: 1px solid var(--rule-soft);
+    position: relative;
+  }
+  .q:nth-child(2n) { border-right: 0; }
+  .q:nth-last-child(-n+2) { border-bottom: 0; }
+  .q blockquote {
+    font-family: var(--serif); font-weight: 400;
+    font-size: 24px; line-height: 1.3;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    max-width: 42ch;
+  }
+  .q blockquote::before { content: '“'; color: var(--accent); margin-right: 4px; font-size: 28px; }
+  .q blockquote::after { content: '”'; color: var(--accent); margin-left: 2px; font-size: 28px; }
+  .q-author { display: flex; align-items: center; gap: 14px; margin-top: 28px; }
+  .q-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--paper-2); border: 1px solid var(--rule);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--serif); font-size: 14px; color: var(--ink-2);
+  }
+  .q-author .m { font-size: 13px; font-weight: 500; color: var(--ink); }
+  .q-author .s { font-family: var(--mono); font-size: 10px; color: var(--mute); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
+
+  /* ══════════════════════════════════════════════
+     PRICING — single tier
+     ══════════════════════════════════════════════ */
+  .pricing { padding: 0 48px 96px; }
+  .pricing-body { max-width: 1400px; margin: 0 auto; }
+  .price-card {
+    margin-top: 32px;
+    border: 1px solid var(--ink);
+    border-radius: 4px;
+    background: var(--ink);
+    color: var(--paper);
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    overflow: hidden;
+    min-height: 420px;
+  }
+  .price-main {
+    padding: 48px 56px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    border-right: 1px solid color-mix(in oklch, var(--paper) 12%, var(--ink));
+    position: relative;
+  }
+  .price-main::before {
+    content: ''; position: absolute; inset: 0;
+    background-image: radial-gradient(circle at 100% 0%, color-mix(in oklch, var(--accent) 22%, transparent), transparent 60%);
+    pointer-events: none;
+  }
+  .price-main > * { position: relative; }
+  .price-label {
+    font-family: var(--mono); font-size: 11px;
+    color: color-mix(in oklch, var(--paper) 50%, var(--ink));
+    letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .price-num {
+    font-family: var(--serif); font-weight: 400;
+    font-size: 112px; letter-spacing: -0.04em;
+    line-height: 1; margin-top: 8px;
+    display: flex; align-items: baseline; gap: 4px;
+  }
+  .price-num .cur { font-size: 48px; color: color-mix(in oklch, var(--paper) 60%, var(--ink)); font-style: italic; font-weight: 300; }
+  .price-num .k { font-size: 48px; color: color-mix(in oklch, var(--paper) 80%, var(--ink)); margin-left: 6px; font-style: italic; font-weight: 300; }
+  .price-unit {
+    font-family: var(--serif); font-style: italic; font-weight: 300;
+    font-size: 20px; color: color-mix(in oklch, var(--paper) 70%, var(--ink));
+    margin-top: 12px; max-width: 36ch;
+  }
+  .price-foot { display: flex; gap: 12px; margin-top: 40px; flex-wrap: wrap; }
+  .price-foot .btn-primary { background: var(--paper); color: var(--ink); }
+  .price-foot .btn-primary:hover { background: var(--accent); color: var(--paper); }
+  .price-foot .btn-ghost { color: var(--paper); border-color: color-mix(in oklch, var(--paper) 20%, var(--ink)); }
+  .price-foot .btn-ghost:hover { border-color: var(--paper); }
+
+  .price-detail {
+    padding: 40px 48px;
+    background: color-mix(in oklch, var(--paper) 4%, var(--ink));
+  }
+  .price-detail h4 {
+    font-family: var(--serif); font-weight: 400;
+    font-size: 18px; color: var(--paper);
+    margin-bottom: 20px;
+  }
+  .price-detail ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .price-detail li {
+    display: grid; grid-template-columns: 18px 1fr;
+    gap: 12px; align-items: baseline;
+    font-size: 13.5px; color: color-mix(in oklch, var(--paper) 78%, var(--ink));
+    line-height: 1.5;
+  }
+  .price-detail li::before {
+    content: '✓';
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .price-note {
+    margin-top: 28px; padding-top: 20px;
+    border-top: 1px solid color-mix(in oklch, var(--paper) 10%, var(--ink));
+    font-family: var(--mono); font-size: 10px;
+    color: color-mix(in oklch, var(--paper) 50%, var(--ink));
+    letter-spacing: 0.06em;
+    line-height: 1.8;
+  }
+
+  /* ══════════════════════════════════════════════
+     FAQ
+     ══════════════════════════════════════════════ */
+  .faq { padding: 0 48px 96px; background: var(--paper-2); }
+  .faq-body { max-width: 1400px; margin: 0 auto; }
+  .faq-grid { display: grid; grid-template-columns: 280px 1fr; gap: 48px; align-items: start; }
+  .faq-side { position: sticky; top: 100px; }
+  .faq-side h3 { font-family: var(--serif); font-weight: 400; font-size: 28px; letter-spacing: -0.02em; }
+  .faq-side p { font-size: 14px; color: var(--mute); margin-top: 12px; line-height: 1.6; }
+  .faq-list { border-top: 1px solid var(--rule); }
+  details.faqi {
+    border-bottom: 1px solid var(--rule-soft);
+    padding: 22px 0;
+  }
+  details.faqi summary {
+    display: flex; justify-content: space-between; align-items: center;
+    cursor: pointer;
+    list-style: none;
+    gap: 24px;
+  }
+  details.faqi summary::-webkit-details-marker { display: none; }
+  details.faqi summary h4 {
+    font-family: var(--serif); font-weight: 400;
+    font-size: 20px; letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  details.faqi summary .plus {
+    font-family: var(--mono); font-size: 18px;
+    color: var(--mute);
+    transition: transform 200ms;
+    width: 18px; text-align: center;
+    flex-shrink: 0;
+  }
+  details.faqi[open] summary .plus { transform: rotate(45deg); color: var(--accent); }
+  details.faqi p {
+    font-size: 14.5px; color: var(--ink-2); line-height: 1.65;
+    margin-top: 12px; max-width: 68ch;
+  }
+
+  /* ══════════════════════════════════════════════
+     FINAL CTA
+     ══════════════════════════════════════════════ */
+  .final {
+    padding: 120px 48px;
+    text-align: center; position: relative;
+    background: var(--paper);
+    border-top: 1px solid var(--rule-soft);
+    overflow: hidden;
+  }
+  .final::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(to right, color-mix(in oklch, var(--ink) 5%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklch, var(--ink) 5%, transparent) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: radial-gradient(circle at center, black, transparent 70%);
+    pointer-events: none;
+  }
+  .final-inner { max-width: 900px; margin: 0 auto; position: relative; }
+  .final .mono { margin-bottom: 28px; }
+  .final h2 {
+    font-family: var(--serif); font-weight: 400;
+    font-size: clamp(48px, 7vw, 88px); line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+  .final h2 em { font-style: italic; color: var(--mute); font-weight: 300; }
+  .final p {
+    font-size: 18px; color: var(--ink-2);
+    max-width: 50ch; margin: 28px auto 0; line-height: 1.55;
+  }
+  .final-cta { display: inline-flex; gap: 12px; margin-top: 40px; }
+
+  /* ══════════════════════════════════════════════
+     FOOTER
+     ══════════════════════════════════════════════ */
+  footer.foot {
+    background: var(--ink); color: var(--paper);
+    padding: 72px 48px 32px;
+  }
+  .foot-top {
+    max-width: 1400px; margin: 0 auto;
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+    gap: 48px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid color-mix(in oklch, var(--paper) 15%, var(--ink));
+  }
+  .foot-brand .flogo-big {
+    font-family: var(--serif); font-size: 36px; letter-spacing: -0.02em;
+    display: flex; align-items: baseline; gap: 10px;
+  }
+  .foot-brand .flogo-big::after { content: ''; width: 8px; height: 8px; background: var(--accent); border-radius: 50%; }
+  .foot-brand p {
+    font-size: 13px; color: color-mix(in oklch, var(--paper) 55%, var(--ink));
+    margin-top: 16px; max-width: 32ch; line-height: 1.6;
+  }
+  .foot-col h5 {
+    font-family: var(--mono); font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.12em;
+    color: color-mix(in oklch, var(--paper) 50%, var(--ink));
+    margin-bottom: 16px;
+  }
+  .foot-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .foot-col li a { font-size: 13px; color: color-mix(in oklch, var(--paper) 80%, var(--ink)); }
+  .foot-col li a:hover { color: var(--accent); }
+
+  .foot-bottom {
+    max-width: 1400px; margin: 32px auto 0;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono); font-size: 10px;
+    color: color-mix(in oklch, var(--paper) 40%, var(--ink));
+    text-transform: uppercase; letter-spacing: 0.1em;
+  }
+
+  /* ══════════════════════════════════════════════
+     TWEAKS PANEL
+     ══════════════════════════════════════════════ */
+  #tweaks {
+    position: fixed;
+    right: 24px; bottom: 24px;
+    width: 280px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    box-shadow: 0 16px 48px color-mix(in oklch, var(--ink) 18%, transparent);
+    padding: 16px;
+    z-index: 999;
+    font-family: var(--sans);
+    display: none;
+  }
+  #tweaks.on { display: block; }
+  #tweaks h5 {
+    font-family: var(--mono); font-size: 10px;
+    color: var(--mute);
+    letter-spacing: 0.12em; text-transform: uppercase;
+    margin-bottom: 12px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .tw-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .tw-row label {
+    font-family: var(--mono); font-size: 10px;
+    color: var(--mute); letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .tw-swatches { display: flex; gap: 6px; }
+  .tw-sw {
+    flex: 1; height: 28px; border-radius: 4px;
+    border: 1.5px solid transparent; cursor: pointer;
+    transition: border-color 120ms;
+  }
+  .tw-sw.active { border-color: var(--ink); }
+  .tw-seg { display: flex; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+  .tw-seg button {
+    flex: 1; padding: 6px 4px; font-size: 11px;
+    color: var(--ink-2); background: var(--paper);
+    border-right: 1px solid var(--rule);
+  }
+  .tw-seg button:last-child { border-right: 0; }
+  .tw-seg button.on { background: var(--ink); color: var(--paper); }
+
+  /* ══════════════════════════════════════════════
+     RESPONSIVE
+     ══════════════════════════════════════════════ */
+  @media (max-width: 1100px) {
+    .wrap, .nav-inner, .hero, .logos-row, .problem, .workflow, .features, .compare, .quotes, .pricing, .faq, .final, footer.foot { padding-left: 28px; padding-right: 28px; }
+    .section-head { grid-template-columns: 1fr; gap: 16px; padding-top: 72px; padding-bottom: 36px; }
+    .hero-shell { grid-template-columns: 1fr; min-height: auto; padding-top: 24px; }
+    .docket { min-height: 480px; margin-top: 48px; }
+    .logos-inner { grid-template-columns: 1fr; }
+    .logos-inner .label { border-right: 0; padding-right: 0; }
+    .logos-track { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .pain-cols { grid-template-columns: 1fr 1fr; }
+    .wf-grid { grid-template-columns: 1fr; }
+    .wf-panel { position: relative; top: 0; }
+    .feat { grid-template-columns: 60px 1fr; }
+    .feat-title { grid-column: 2; }
+    .feat-desc { grid-column: 2; }
+    .feat-what { grid-column: 2; }
+    .price-card { grid-template-columns: 1fr; }
+    .price-main { border-right: 0; border-bottom: 1px solid color-mix(in oklch, var(--paper) 12%, var(--ink)); padding: 36px; }
+    .price-num { font-size: 80px; }
+    .price-num .cur, .price-num .k { font-size: 36px; }
+    .q-grid { grid-template-columns: 1fr; }
+    .q:nth-child(2n) { border-right: 0; border-bottom: 1px solid var(--rule-soft); }
+    .faq-grid { grid-template-columns: 1fr; }
+    .faq-side { position: relative; top: 0; }
+    .foot-top { grid-template-columns: 1fr 1fr; }
+    .nav-links { display: none; }
+    .nav-inner { grid-template-columns: 1fr auto; }
+  }
+
+  @media (max-width: 640px) {
+    .pain-cols { grid-template-columns: 1fr; }
+    .hero-strip { grid-template-columns: repeat(2, 1fr); }
+    .foot-top { grid-template-columns: 1fr; }
+    .foot-bottom { flex-direction: column; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="top">
+  <div class="nav-inner">
+    <a href="#" class="logo">Tabula<span class="logo-dot"></span></a>
+    <ul class="nav-links" style="list-style:none;">
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#features">Capabilities</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <div class="nav-right">
+      <a href="#" class="btn-text">Sign in</a>
+      <a href="#pricing" class="btn btn-primary">Book a demo <span class="arrow">→</span></a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-shell">
+    <div class="hero-left">
+      <div class="hero-kicker">
+        <span class="kicker-pulse"></span>
+        Consumer Bankruptcy Automation — Now in Private Beta
+      </div>
+
+      <h1 class="display">
+        Four-hour petitions,<br>
+        <em>drafted in</em> <span class="under">twenty‑five minutes.</span>
+      </h1>
+
+      <p class="hero-sub">
+        Tabula reads your client's documents, runs the means test, and assembles a court‑ready Chapter 7 or 13 petition — so your paralegals stop retyping pay stubs and start handling cases.
+      </p>
+
+      <div class="hero-cta">
+        <a href="#pricing" class="btn btn-primary">Book a 15-min demo <span class="arrow">→</span></a>
+        <a href="#how" class="btn btn-ghost">See it work</a>
+      </div>
+
+      <div class="hero-strip">
+        <div class="strip-item">
+          <div class="n">25<sup>min</sup></div>
+          <div class="l">Avg. petition prep</div>
+        </div>
+        <div class="strip-item">
+          <div class="n">99.4<sup>%</sup></div>
+          <div class="l">Means‑test accuracy</div>
+        </div>
+        <div class="strip-item">
+          <div class="n">2.5<sup>×</sup></div>
+          <div class="l">Caseload per paralegal</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Docket rail -->
+    <aside class="docket" aria-label="Live case example">
+      <div class="docket-head">
+        <span class="t">Case · Live draft</span>
+        <span class="live"><span class="d"></span>In progress</span>
+      </div>
+      <div class="docket-case">
+        <div class="case-no">No. 26-<span id="caseNo">40 218</span> · E.D. Tex. · Ch. 7</div>
+        <div class="case-name">Johnson, Marcus A.</div>
+        <div class="case-meta">
+          <span class="pill">Household: 3</span>
+          <span class="pill">CMI $4,218/mo</span>
+          <span class="pill">Below median</span>
+        </div>
+      </div>
+      <div class="docket-steps" id="docketSteps">
+        <div class="dstep" data-state="done">
+          <div class="dstep-num">01</div>
+          <div class="dstep-body">
+            <h4>Intake documents ingested</h4>
+            <p>W-2, six months of bank statements, Equifax pull, tax return.</p>
+          </div>
+          <div class="dstep-state">✓ done</div>
+        </div>
+        <div class="dstep" data-state="done">
+          <div class="dstep-num">02</div>
+          <div class="dstep-body">
+            <h4>Means test · Form 122A-1</h4>
+            <p>Below TX median household of 3 ($6,998). Presumption doesn't arise.</p>
+          </div>
+          <div class="dstep-state">✓ done</div>
+        </div>
+        <div class="dstep" data-state="active">
+          <div class="dstep-num">03</div>
+          <div class="dstep-body">
+            <h4>Drafting Schedule E/F</h4>
+            <p>Matching 23 credit-report creditors to statements…</p>
+          </div>
+          <div class="dstep-state">● running</div>
+        </div>
+        <div class="dstep" data-state="pending">
+          <div class="dstep-num">04</div>
+          <div class="dstep-body">
+            <h4>Statement of Financial Affairs</h4>
+            <p>28 questions populated from intake answers and document evidence.</p>
+          </div>
+          <div class="dstep-state">queued</div>
+        </div>
+        <div class="dstep" data-state="pending">
+          <div class="dstep-num">05</div>
+          <div class="dstep-body">
+            <h4>Attorney review packet</h4>
+            <p>Flagged items, exhibits, and ECF-ready PDFs assembled.</p>
+          </div>
+          <div class="dstep-state">queued</div>
+        </div>
+      </div>
+      <div class="docket-foot">
+        <span>Elapsed</span>
+        <span class="foot-timer"><span class="n" id="docketTimer">00:12:47</span></span>
+        <span>Est. complete · 22m</span>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- FIRM LOGOS -->
+<section class="logos-row">
+  <div class="logos-inner">
+    <div class="label">Trusted by high-volume<br>consumer bankruptcy practices</div>
+    <div class="logos-track">
+      <span class="flogo">Alderman <span class="amp">&amp;</span> Finch <span class="small">LLP</span></span>
+      <span class="flogo">Northrop Legal</span>
+      <span class="flogo">Castellanos <span class="amp">&amp;</span> Kim</span>
+      <span class="flogo">Beaumont <span class="amp">&amp;</span> Vale</span>
+      <span class="flogo">The Hartwood Firm</span>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="problem">
+  <div class="section-head">
+    <span class="tag">The problem</span>
+    <h2>Your software was built in 2004.<br><em>Your caseload wasn't this heavy in 2004.</em></h2>
+  </div>
+  <div class="pain-cols">
+    <div class="side">Where hours go</div>
+    <div class="pain">
+      <div class="num">— 01</div>
+      <h3>Data entry,<br><em>every case, twice</em></h3>
+      <p>Paralegals re-type pay stubs, statements, and returns into legacy petition software. Then re-type them again onto schedules. For every client. Hundreds of times a month.</p>
+    </div>
+    <div class="pain">
+      <div class="num">— 02</div>
+      <h3>Means test<br><em>math anxiety</em></h3>
+      <p>One wrong number means a Chapter 7 dismissal or a client forced into a 13 they can't afford. The formula is mechanical; the stakes aren't.</p>
+    </div>
+    <div class="pain">
+      <div class="num">— 03</div>
+      <h3>Schedules<br><em>A through J, repeat</em></h3>
+      <p>SOFA. Creditor matrices. Local cover sheets. Your most capable people spend 80% of the day on clerical work instead of client care.</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="workflow" id="how">
+  <div class="section-head">
+    <span class="tag">How it works</span>
+    <h2>From PDFs on a thumb drive <em>to docket‑ready in one afternoon.</em></h2>
+  </div>
+  <div class="wf-body">
+    <div class="wf-grid">
+      <div class="wf-steps" id="wfSteps">
+        <div class="wf-step on" data-step="0">
+          <div class="nidx">01</div>
+          <div>
+            <h4>Upload intake</h4>
+            <p>Pay stubs, returns, credit reports, bank statements — any format.</p>
+            <div class="eta">~15 seconds</div>
+          </div>
+        </div>
+        <div class="wf-step" data-step="1">
+          <div class="nidx">02</div>
+          <div>
+            <h4>Run the means test</h4>
+            <p>Form 122A calculated live with every IRS standard and deduction considered.</p>
+            <div class="eta">~3 seconds</div>
+          </div>
+        </div>
+        <div class="wf-step" data-step="2">
+          <div class="nidx">03</div>
+          <div>
+            <h4>Generate the petition</h4>
+            <p>Schedules A–J, SOFA, and matrix populated to your district's local rules.</p>
+            <div class="eta">~8 minutes</div>
+          </div>
+        </div>
+        <div class="wf-step" data-step="3">
+          <div class="nidx">04</div>
+          <div>
+            <h4>Review &amp; file</h4>
+            <p>Attorney approves flagged items; Tabula assembles the ECF bundle.</p>
+            <div class="eta">~15 minutes</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wf-panel">
+        <div class="wf-panel-bar">
+          <div class="tabs">
+            <button class="wf-tab on">terminal</button>
+            <button class="wf-tab">form</button>
+            <button class="wf-tab">pdf</button>
+          </div>
+          <span class="path">~/cases/johnson-m · draft</span>
+        </div>
+        <div class="wf-panel-body" id="wfPanel">
+          <div class="panel on" data-panel="0">
+            <span class="c-dim">// intake/ingest — johnson_m</span><br><br>
+            <span class="c-wt">Parsing 5 documents…</span><br>
+            <span class="c-hl">→</span> W2_2025.pdf <span class="c-dim">—</span> <span class="c-ok">income · $52,440 AGI</span><br>
+            <span class="c-hl">→</span> chase_6mo.pdf <span class="c-dim">—</span> <span class="c-ok">6 statements · 412 txns</span><br>
+            <span class="c-hl">→</span> equifax.pdf <span class="c-dim">—</span> <span class="c-ok">23 creditors resolved</span><br>
+            <span class="c-hl">→</span> paystub_mar.pdf <span class="c-dim">—</span> <span class="c-ok">CMI · $4,218/mo</span><br>
+            <span class="c-hl">→</span> return_2025.pdf <span class="c-dim">—</span> <span class="c-ok">dependents · 2</span><br><br>
+            <span class="c-ok">✓ 5 documents · 0 errors · ready for means test<span class="caret"></span></span>
+          </div>
+          <div class="panel" data-panel="1">
+            <span class="c-dim">// means-test · Form 122A-1 (TX)</span><br><br>
+            <span class="c-wt">Current Monthly Income</span> <span class="c-dim">.........</span> <span class="c-hl">$4,218.00</span><br>
+            <span class="c-wt">TX median (household 3)</span> <span class="c-dim">.........</span> <span class="c-hl">$6,998.00</span><br><br>
+            <span class="c-ok">✓ Below median — §707(b)(2) presumption does not arise</span><br><br>
+            <span class="c-dim">// deduction sweep</span><br>
+            <span class="c-wt">IRS housing standard</span> <span class="c-dim">............</span> applied<br>
+            <span class="c-wt">Vehicle operation</span> <span class="c-dim">...............</span> applied<br>
+            <span class="c-wt">Payroll tax</span> <span class="c-dim">......................</span> <span class="c-hl">+ $127 recovered</span><br><br>
+            <span class="c-ok">✓ Chapter 7 eligible · +1 deduction found<span class="caret"></span></span>
+          </div>
+          <div class="panel" data-panel="2">
+            <span class="c-dim">// petition · Eastern District of Texas</span><br><br>
+            <span class="c-wt">Schedule A/B — Property</span> <span class="c-dim">...........</span> <span class="c-ok">✓ 12 items</span><br>
+            <span class="c-wt">Schedule C — Exemptions</span> <span class="c-dim">...........</span> <span class="c-ok">✓ TX state set</span><br>
+            <span class="c-wt">Schedule D — Secured</span> <span class="c-dim">..............</span> <span class="c-ok">✓ 2 creditors</span><br>
+            <span class="c-wt">Schedule E/F — Unsecured</span> <span class="c-dim">..........</span> <span class="c-ok">✓ 21 creditors</span><br>
+            <span class="c-wt">Schedule I — Income</span> <span class="c-dim">...............</span> <span class="c-ok">✓ pay-stub derived</span><br>
+            <span class="c-wt">Schedule J — Expenses</span> <span class="c-dim">.............</span> <span class="c-ok">✓ bank-analysis</span><br>
+            <span class="c-wt">SOFA</span> <span class="c-dim">...........................</span> <span class="c-ok">✓ 28 answers</span><br>
+            <span class="c-wt">Creditor Matrix</span> <span class="c-dim">..................</span> <span class="c-ok">✓ 23 addresses</span><br><br>
+            <span class="c-ok">✓ Formatted · E.D. Tex. local rules<span class="caret"></span></span>
+          </div>
+          <div class="panel" data-panel="3">
+            <span class="c-dim">// review packet</span><br><br>
+            <span class="c-wt">Case</span> <span class="c-dim">·</span> <span class="c-hl">Johnson, Marcus A. · Ch. 7</span><br>
+            <span class="c-wt">Readiness</span> <span class="c-dim">·</span> <span class="c-ok">98 / 100</span><br><br>
+            <span class="c-dim">// flagged for attorney</span><br>
+            <span class="c-hl">⚠</span> Schedule C · verify homestead at $240,000<br>
+            <span class="c-hl">⚠</span> SOFA Q.18 · confirm no 2-yr transfers<br><br>
+            <span class="c-wt">Output</span> <span class="c-dim">·</span> 14 files · 47 pp<br>
+            <span class="c-wt">Prep time</span> <span class="c-dim">·</span> 22 min<br>
+            <span class="c-wt">Manual equiv.</span> <span class="c-dim">·</span> <span class="c-dim">4 h 15 m</span><br><br>
+            <span class="c-ok">✓ Ready for ECF · awaiting approval<span class="caret"></span></span>
+          </div>
+        </div>
+        <div class="wf-panel-foot">
+          <span>Step <span id="wfIdx">01</span> / 04</span>
+          <div class="wf-progress"><div class="wf-progress-bar" id="wfBar"></div></div>
+          <span>Auto-advance</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="section-head">
+    <span class="tag">Capabilities</span>
+    <h2>Everything between <em>intake and filing.</em></h2>
+  </div>
+  <div class="feat-body">
+    <div class="feat-list">
+      <div class="feat">
+        <div class="feat-idx">F.01</div>
+        <div class="feat-title"><h3>Document <em>extraction</em></h3></div>
+        <div class="feat-desc">Any intake PDF — stubs, W-2s, 1099s, statements, returns, credit reports. The engine reads, categorizes and structures the financial data with no template setup or field mapping.</div>
+        <ul class="feat-what">
+          <li>Runs on scans, faxes, native PDFs</li>
+          <li>Reconciles duplicates across sources</li>
+          <li>Confidence scores on every field</li>
+        </ul>
+      </div>
+      <div class="feat">
+        <div class="feat-idx">F.02</div>
+        <div class="feat-title"><h3>Means-test <em>optimizer</em></h3></div>
+        <div class="feat-desc">Goes beyond calculation. Finds legal deductions your team might miss — IRS local standards, actuals, special circumstances — so every client gets their best shot at Chapter 7 eligibility.</div>
+        <ul class="feat-what">
+          <li>Auto-applies district IRS tables</li>
+          <li>Flags §707(b)(2) opportunities</li>
+          <li>Re-runs on any CMI change</li>
+        </ul>
+      </div>
+      <div class="feat">
+        <div class="feat-idx">F.03</div>
+        <div class="feat-title"><h3>Trustee <em>pattern analysis</em></h3></div>
+        <div class="feat-desc">After hundreds of cases, the system learns what your local trustees flag, challenge, and accept. Surface likely objections before the 341 — not at it.</div>
+        <ul class="feat-what">
+          <li>Trustee-by-trustee history</li>
+          <li>Pre-341 objection brief</li>
+          <li>Suggested supporting exhibits</li>
+        </ul>
+      </div>
+      <div class="feat">
+        <div class="feat-idx">F.04</div>
+        <div class="feat-title"><h3>District‑aware <em>formatting</em></h3></div>
+        <div class="feat-desc">Local rules vary across 90+ bankruptcy districts. Tabula auto-formats your petition to the specific district's exemptions, local forms, cover sheets, and filing conventions.</div>
+        <ul class="feat-what">
+          <li>Local forms kept current</li>
+          <li>Jurisdiction exemption switching</li>
+          <li>ECF-ready bundle on export</li>
+        </ul>
+      </div>
+      <div class="feat">
+        <div class="feat-idx">F.05</div>
+        <div class="feat-title"><h3>Case pipeline <em>dashboard</em></h3></div>
+        <div class="feat-desc">Every case at a glance — intake stage, document status, filing-readiness score, upcoming deadlines. Know what needs attention without opening a single file.</div>
+        <ul class="feat-what">
+          <li>Readiness score per matter</li>
+          <li>Deadline alerts tied to calendar</li>
+          <li>Team assignments &amp; handoffs</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON -->
+<section class="compare">
+  <div class="compare-body">
+    <div class="section-head">
+      <span class="tag">Not another form filler</span>
+      <h2>Why teams switch <em>from legacy software.</em></h2>
+    </div>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Capability</th>
+          <th>Legacy software</th>
+          <th>Tabula</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Document data extraction</td><td>Manual entry</td><td>Automatic</td></tr>
+        <tr><td>Means-test optimization</td><td>Calculator only</td><td>Deduction sweep</td></tr>
+        <tr><td>Creditor matrix from credit report</td><td>Re-type manually</td><td>Auto-populated</td></tr>
+        <tr><td>Trustee objection prediction</td><td>Not available</td><td>Pattern-based alerts</td></tr>
+        <tr><td>District-specific formatting</td><td>Partial</td><td>Full automation</td></tr>
+        <tr><td>Average petition prep time</td><td>3–5 hours</td><td>25 minutes</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- QUOTES -->
+<section class="quotes">
+  <div class="quotes-body">
+    <div class="section-head">
+      <span class="tag">Early Access</span>
+      <h2>Notes from <em>private beta firms.</em></h2>
+    </div>
+    <div class="q-grid">
+      <div class="q">
+        <blockquote>We went from 80 petitions a month to 200 without adding a single paralegal. The means-test optimization alone paid for the subscription ten times over.</blockquote>
+        <div class="q-author">
+          <div class="q-avatar">MP</div>
+          <div><div class="m">Managing partner</div><div class="s">High-volume Ch.7 practice · Texas</div></div>
+        </div>
+      </div>
+      <div class="q">
+        <blockquote>My team used to spend four hours per petition on data entry. Now they spend twenty minutes reviewing what the system already built. The quality is better, too.</blockquote>
+        <div class="q-author">
+          <div class="q-avatar">SP</div>
+          <div><div class="m">Senior paralegal</div><div class="s">Consumer bankruptcy · Florida</div></div>
+        </div>
+      </div>
+      <div class="q">
+        <blockquote>The trustee pattern feature is something I didn't know I needed. We caught two potential objections before filing last week. That's never happened before.</blockquote>
+        <div class="q-author">
+          <div class="q-avatar">BA</div>
+          <div><div class="m">Bankruptcy attorney</div><div class="s">Solo practitioner · Ohio</div></div>
+        </div>
+      </div>
+      <div class="q">
+        <blockquote>It doesn't feel like software. It feels like a really careful junior associate who never gets tired and never misreads a tax return.</blockquote>
+        <div class="q-author">
+          <div class="q-avatar">PM</div>
+          <div><div class="m">Practice manager</div><div class="s">Regional firm · Georgia</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="pricing-body">
+    <div class="section-head">
+      <span class="tag">Pricing</span>
+      <h2>One number. <em>The whole firm.</em></h2>
+    </div>
+    <div class="price-card">
+      <div class="price-main">
+        <div>
+          <div class="price-label">Organization — All-access</div>
+          <div class="price-num"><span class="cur">$</span>3<span class="k">k</span></div>
+          <div class="price-unit">per organization, per month<br>Unlimited seats. Unlimited petitions.</div>
+        </div>
+        <div class="price-foot">
+          <a href="#" class="btn btn-primary">Book a demo <span class="arrow">→</span></a>
+          <a href="#" class="btn btn-ghost">Talk to sales</a>
+        </div>
+      </div>
+      <div class="price-detail">
+        <h4>What's included</h4>
+        <ul>
+          <li>Unlimited petitions across Chapter 7 &amp; 13</li>
+          <li>Unlimited seats for attorneys, paralegals, intake staff</li>
+          <li>Means-test optimizer &amp; deduction sweep</li>
+          <li>Trustee pattern analysis for your local districts</li>
+          <li>District-aware formatting across all 90+ districts</li>
+          <li>ECF-ready bundle export &amp; direct filing integration</li>
+          <li>Case pipeline dashboard with readiness scoring</li>
+          <li>Dedicated onboarding &amp; priority support</li>
+        </ul>
+        <div class="price-note">
+          Month-to-month. No per-seat fees. No per-petition fees.<br>
+          14-day trial on your own case data.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <div class="faq-body">
+    <div class="section-head">
+      <span class="tag">FAQ</span>
+      <h2>The things <em>firms ask first.</em></h2>
+    </div>
+    <div class="faq-grid">
+      <div class="faq-side">
+        <h3>Still have questions?</h3>
+        <p>Book a fifteen-minute call and walk through the workflow with a live case of your own.</p>
+        <a href="#" class="btn-text" style="margin-top:16px; display:inline-block;">Schedule a walkthrough</a>
+      </div>
+      <div class="faq-list">
+        <details class="faqi" open>
+          <summary><h4>Is my client data secure?</h4><span class="plus">+</span></summary>
+          <p>Every workspace is encrypted at rest and in transit. Documents are processed inside your tenant; nothing is used to train shared models. SOC 2 Type II attestation and a standard BAA are available on request.</p>
+        </details>
+        <details class="faqi">
+          <summary><h4>Does it replace my existing petition software?</h4><span class="plus">+</span></summary>
+          <p>Most firms use Tabula alongside Best Case or NextChapter for the first 30 days, then phase out the legacy tool once the team is comfortable. Exports are native PDFs plus a ready-to-import ECF bundle, so you can file however you prefer.</p>
+        </details>
+        <details class="faqi">
+          <summary><h4>How accurate is the means test?</h4><span class="plus">+</span></summary>
+          <p>We measure against 18 months of filed cases across beta firms: the Form 122A line-by-line agreement rate is 99.4%. When we disagree with the calculator your team would have run, we almost always find a legal deduction that was missed.</p>
+        </details>
+        <details class="faqi">
+          <summary><h4>What about Chapter 13?</h4><span class="plus">+</span></summary>
+          <p>Chapter 13 is fully supported — 122C, disposable income calculation, and the plan template. The optimizer also models feasibility so you can walk a client through their payment before committing to a chapter.</p>
+        </details>
+        <details class="faqi">
+          <summary><h4>How long does onboarding take?</h4><span class="plus">+</span></summary>
+          <p>Most firms are drafting real petitions by day three. A dedicated onboarding lead imports your historical matters, wires up your document templates, and trains the team on intake-to-filing in one working week.</p>
+        </details>
+        <details class="faqi">
+          <summary><h4>Do you file on our behalf?</h4><span class="plus">+</span></summary>
+          <p>No — the attorney of record reviews and files every petition. Tabula produces the ECF-ready bundle and pre-populates your PACER upload, but the final signature stays where it belongs.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final">
+  <div class="final-inner">
+    <span class="mono">— One afternoon to try it. One demo to decide.</span>
+    <h2>Give your paralegals<br><em>their afternoons back.</em></h2>
+    <p>Bring a real client file to the demo. We'll draft the petition live — start to docket-ready — while you watch.</p>
+    <div class="final-cta">
+      <a href="#" class="btn btn-primary">Book a 15-min demo <span class="arrow">→</span></a>
+      <a href="mailto:hello@trytabula.ai" class="btn btn-ghost">hello@trytabula.ai</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="foot">
+  <div class="foot-top">
+    <div class="foot-brand">
+      <div class="flogo-big">Tabula</div>
+      <p>Consumer bankruptcy practice software. Built with — and tested against — high-volume firms.</p>
+    </div>
+    <div class="foot-col">
+      <h5>Product</h5>
+      <ul>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#features">Capabilities</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h5>Company</h5>
+      <ul>
+        <li><a href="#">About</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h5>Resources</h5>
+      <ul>
+        <li><a href="#">Changelog</a></li>
+        <li><a href="#">Security</a></li>
+        <li><a href="#">Status</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h5>Legal</h5>
+      <ul>
+        <li><a href="#">Privacy</a></li>
+        <li><a href="#">Terms</a></li>
+        <li><a href="#">SOC 2</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 Tabula · All rights reserved</span>
+    <span>v 4.20.26</span>
+  </div>
+</footer>
+
+<!-- TWEAKS PANEL -->
+<div id="tweaks" aria-hidden="true">
+  <h5>Tweaks</h5>
+
+  <div class="tw-row">
+    <label>Accent hue</label>
+    <div class="tw-swatches" id="tw-hue">
+      <div class="tw-sw" data-h="50" style="background:oklch(0.62 0.15 50)"></div>
+      <div class="tw-sw" data-h="28" style="background:oklch(0.62 0.15 28)"></div>
+      <div class="tw-sw" data-h="150" style="background:oklch(0.62 0.15 150)"></div>
+      <div class="tw-sw" data-h="240" style="background:oklch(0.62 0.15 240)"></div>
+      <div class="tw-sw" data-h="300" style="background:oklch(0.62 0.15 300)"></div>
+    </div>
+  </div>
+
+  <div class="tw-row">
+    <label>Hero headline</label>
+    <div class="tw-seg" id="tw-hero">
+      <button class="on" data-v="speed">Speed</button>
+      <button data-v="people">People</button>
+      <button data-v="math">Math</button>
+    </div>
+  </div>
+
+  <div class="tw-row">
+    <label>Density</label>
+    <div class="tw-seg" id="tw-density">
+      <button class="on" data-v="comfy">Comfy</button>
+      <button data-v="compact">Compact</button>
+    </div>
+  </div>
+
+  <div class="tw-row">
+    <label>Docket rail animation</label>
+    <div class="tw-seg" id="tw-anim">
+      <button class="on" data-v="on">On</button>
+      <button data-v="off">Off</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ═════ Workflow auto-advance ═════
+  const steps   = document.querySelectorAll('.wf-step');
+  const panels  = document.querySelectorAll('#wfPanel .panel');
+  const bar     = document.getElementById('wfBar');
+  const idxEl   = document.getElementById('wfIdx');
+  let cur = 0;
+  let wfTimer = null;
+
+  function setStep(i){
+    cur = i;
+    steps.forEach((s, k) => {
+      s.classList.toggle('on',   k === i);
+      s.classList.toggle('done', k <  i);
+    });
+    panels.forEach((p, k) => p.classList.toggle('on', k === i));
+    bar.style.transform = `scaleX(${(i + 1) / steps.length})`;
+    idxEl.textContent = String(i + 1).padStart(2, '0');
+  }
+  steps.forEach((s, k) => s.addEventListener('click', () => { setStep(k); restart(); }));
+
+  function restart(){
+    if (wfTimer) clearInterval(wfTimer);
+    wfTimer = setInterval(() => setStep((cur + 1) % steps.length), 4200);
+  }
+  setStep(0); restart();
+
+  // ═════ Workflow tab buttons (cosmetic) ═════
+  document.querySelectorAll('.wf-tab').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.wf-tab').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+    });
+  });
+
+  // ═════ Docket timer + step progression ═════
+  const dockTime = document.getElementById('docketTimer');
+  const dockSteps = [...document.querySelectorAll('#docketSteps .dstep')];
+  let secs = 12 * 60 + 47;
+  let dockTimer = null;
+  let dockAnim = true;
+
+  function fmt(s){
+    const h = String(Math.floor(s / 3600)).padStart(2,'0');
+    const m = String(Math.floor((s % 3600) / 60)).padStart(2,'0');
+    const ss = String(s % 60).padStart(2,'0');
+    return `${h}:${m}:${ss}`;
+  }
+  function tickDock(){
+    secs++;
+    dockTime.textContent = fmt(secs);
+    // every 45 ticks advance a step
+    if (secs % 45 === 0) {
+      const active = dockSteps.findIndex(s => s.dataset.state === 'active');
+      if (active >= 0 && active < dockSteps.length - 1) {
+        dockSteps[active].dataset.state = 'done';
+        dockSteps[active].querySelector('.dstep-state').textContent = '✓ done';
+        dockSteps[active + 1].dataset.state = 'active';
+        dockSteps[active + 1].querySelector('.dstep-state').textContent = '● running';
+      }
+    }
+  }
+  function startDock(){ stopDock(); if (dockAnim) dockTimer = setInterval(tickDock, 1000); }
+  function stopDock(){ if (dockTimer) { clearInterval(dockTimer); dockTimer = null; } }
+  startDock();
+
+  // ═════ TWEAKS: edit mode wiring ═════
+  const panel = document.getElementById('tweaks');
+
+  window.addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (d.type === '__activate_edit_mode') panel.classList.add('on');
+    if (d.type === '__deactivate_edit_mode') panel.classList.remove('on');
+  });
+  window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+
+  function setSeg(container, value){
+    container.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === value));
+  }
+  function push(edits){
+    window.parent.postMessage({ type: '__edit_mode_set_keys', edits }, '*');
+  }
+
+  // Accent hue
+  document.querySelectorAll('#tw-hue .tw-sw').forEach(sw => {
+    sw.addEventListener('click', () => {
+      const h = sw.dataset.h;
+      document.documentElement.style.setProperty('--accent-h', h);
+      document.querySelectorAll('#tw-hue .tw-sw').forEach(x => x.classList.toggle('active', x === sw));
+      push({ 'accent-h': Number(h) });
+    });
+  });
+
+  // Hero headline variants
+  const heroEl = document.querySelector('h1.display');
+  const heroVariants = {
+    speed:  'Four-hour petitions,<br><em>drafted in</em> <span class="under">twenty-five minutes.</span>',
+    people: 'Give your paralegals<br><em>their</em> <span class="under">afternoons back.</span>',
+    math:   'The means test,<br><em>solved in</em> <span class="under">three seconds.</span>',
+  };
+  document.querySelectorAll('#tw-hero button').forEach(b => {
+    b.addEventListener('click', () => {
+      const v = b.dataset.v;
+      heroEl.innerHTML = heroVariants[v];
+      setSeg(document.getElementById('tw-hero'), v);
+    });
+  });
+
+  // Density
+  document.querySelectorAll('#tw-density button').forEach(b => {
+    b.addEventListener('click', () => {
+      const v = b.dataset.v;
+      if (v === 'compact') {
+        document.documentElement.style.setProperty('font-size', '15px');
+      } else {
+        document.documentElement.style.setProperty('font-size', '16px');
+      }
+      setSeg(document.getElementById('tw-density'), v);
+    });
+  });
+
+  // Docket animation toggle
+  document.querySelectorAll('#tw-anim button').forEach(b => {
+    b.addEventListener('click', () => {
+      const v = b.dataset.v;
+      dockAnim = v === 'on';
+      if (dockAnim) startDock(); else stopDock();
+      setSeg(document.getElementById('tw-anim'), v);
+    });
+  });
+
+  // Default swatch active
+  document.querySelector('#tw-hue .tw-sw[data-h="50"]').classList.add('active');
+</script>
+
+</body>
+</html>

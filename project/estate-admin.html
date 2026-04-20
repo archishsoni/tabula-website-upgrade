@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tabula for Estate Administration — Probate, drafted to your state</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  :root { /*EDITMODE-BEGIN*/ --accent-h: 150; /*EDITMODE-END*/ }
+
+  .compare { padding: 0 48px 96px; background: var(--paper-2); }
+  .compare-body { max-width: 1100px; margin: 0 auto; }
+  table.compare-table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 32px; background: var(--paper); border: 1px solid var(--rule); }
+  table.compare-table th { text-align: left; padding: 16px 20px; font-family: var(--mono); font-size: 11px; color: var(--mute); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 500; border-bottom: 1px solid var(--rule); }
+  table.compare-table th:nth-child(2) { text-align: center; font-family: var(--serif); font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--mute); }
+  table.compare-table th:nth-child(3) { text-align: center; font-family: var(--serif); font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--accent-ink); background: var(--accent-bg); }
+  table.compare-table td { padding: 14px 20px; font-size: 14px; border-bottom: 1px solid var(--rule-soft); }
+  table.compare-table tr:last-child td { border-bottom: 0; }
+  table.compare-table td:first-child { color: var(--ink); font-weight: 500; }
+  table.compare-table td:nth-child(2) { text-align: center; color: var(--mute); font-family: var(--mono); font-size: 12px; }
+  table.compare-table td:nth-child(3) { text-align: center; color: var(--ink); font-family: var(--mono); font-size: 12px; background: color-mix(in oklch, var(--accent-bg) 40%, var(--paper)); }
+
+  .quotes { padding: 0 48px 96px; }
+  .quotes-body { max-width: 1500px; margin: 0 auto; }
+  .q-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; border-top: 1px solid var(--rule); }
+  .q { padding: 48px 40px; border-right: 1px solid var(--rule-soft); border-bottom: 1px solid var(--rule-soft); }
+  .q:nth-child(2n) { border-right: 0; }
+  .q:nth-last-child(-n+2) { border-bottom: 0; }
+  .q blockquote { font-family: var(--serif); font-weight: 400; font-size: 24px; line-height: 1.3; letter-spacing: -0.015em; color: var(--ink); max-width: 42ch; }
+  .q blockquote::before { content: '“'; color: var(--accent); margin-right: 4px; font-size: 28px; }
+  .q blockquote::after { content: '”'; color: var(--accent); margin-left: 2px; font-size: 28px; }
+  .q-author { display: flex; align-items: center; gap: 14px; margin-top: 28px; }
+  .q-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--paper-2); border: 1px solid var(--rule); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 14px; color: var(--ink-2); }
+  .q-author .m { font-size: 13px; font-weight: 500; color: var(--ink); }
+  .q-author .s { font-family: var(--mono); font-size: 10px; color: var(--mute); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
+
+  #tweaks { position: fixed; right: 24px; bottom: 24px; width: 280px; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 16px 48px color-mix(in oklch, var(--ink) 18%, transparent); padding: 16px; z-index: 999; font-family: var(--sans); display: none; }
+  #tweaks.on { display: block; }
+  #tweaks h5 { font-family: var(--mono); font-size: 10px; color: var(--mute); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--rule-soft); }
+  .tw-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .tw-row label { font-family: var(--mono); font-size: 10px; color: var(--mute); letter-spacing: 0.08em; text-transform: uppercase; }
+  .tw-swatches { display: flex; gap: 6px; }
+  .tw-sw { flex: 1; height: 28px; border-radius: 4px; border: 1.5px solid transparent; cursor: pointer; }
+  .tw-sw.active { border-color: var(--ink); }
+  .tw-seg { display: flex; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+  .tw-seg button { flex: 1; padding: 6px 4px; font-size: 11px; color: var(--ink-2); background: var(--paper); border-right: 1px solid var(--rule); }
+  .tw-seg button:last-child { border-right: 0; }
+  .tw-seg button.on { background: var(--ink); color: var(--paper); }
+
+  @media (max-width: 1100px) {
+    .compare, .quotes { padding-left: 28px; padding-right: 28px; }
+    .q-grid { grid-template-columns: 1fr; }
+    .q:nth-child(2n) { border-right: 0; border-bottom: 1px solid var(--rule-soft); }
+  }
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <div class="nav-inner">
+    <div style="display:flex;align-items:center;">
+      <a href="index.html" class="logo">Tabula<span class="logo-dot"></span></a>
+      <span class="practice-pill"><span class="d"></span>For Estate Administration</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#features">Capabilities</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <div class="nav-right">
+      <div class="switcher">
+        <button class="switcher-trigger">Switch practice <span class="caret">▾</span></button>
+        <div class="switcher-menu">
+          <a href="index.html"><div><div class="t">All practices</div><div class="s">Overview</div></div></a>
+          <a href="bankruptcy.html"><div><div class="t">Bankruptcy</div><div class="s">Ch. 7 &amp; 13 petitions</div></div></a>
+          <a href="personal-injury.html"><div><div class="t">Personal injury</div><div class="s">Demand · lien · settlement</div></div></a>
+          <a href="estate-admin.html" class="current"><div><div class="t">Estate admin</div><div class="s">Probate · inventory · accounting</div></div></a>
+        </div>
+      </div>
+      <a href="#pricing" class="btn btn-primary">Book a demo <span class="arrow">→</span></a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-shell">
+    <div class="hero-left">
+      <div class="hero-kicker"><span class="kicker-pulse"></span>Tabula · Estate engine · Probate · Trust · Tax</div>
+      <h1 class="display">A two‑year probate,<br><em>moved through in</em> <span class="under">nine months.</span></h1>
+      <p class="hero-sub">Tabula opens probate, builds the inventory from the decedent's statements, tracks creditor notices and limitations periods, drafts accountings to your state's rules, and hands the tax forms to the CPA — formatted the way the surrogate wants them.</p>
+      <div class="hero-cta">
+        <a href="#pricing" class="btn btn-primary">Book a 15-min demo <span class="arrow">→</span></a>
+        <a href="#how" class="btn btn-ghost">See it work</a>
+      </div>
+      <div class="hero-strip">
+        <div class="strip-item"><div class="n">9<sup>mo</sup></div><div class="l">Avg. time to close</div></div>
+        <div class="strip-item"><div class="n">50<sup>states</sup></div><div class="l">Probate-rule coverage</div></div>
+        <div class="strip-item"><div class="n">4<sup>×</sup></div><div class="l">Estates per attorney</div></div>
+      </div>
+    </div>
+
+    <aside class="docket" aria-label="Live case example">
+      <div class="docket-head">
+        <span class="t">Matter · Live draft</span>
+        <span class="live"><span class="d"></span>In progress</span>
+      </div>
+      <div class="docket-case">
+        <div class="case-no">In re Estate of Whitman · Surrogate's Ct. NY</div>
+        <div class="case-name">Estate of Harold E. Whitman</div>
+        <div class="case-meta">
+          <span class="pill">Gross $2.4M</span>
+          <span class="pill">3 heirs</span>
+          <span class="pill">Testate</span>
+        </div>
+      </div>
+      <div class="docket-steps" id="docketSteps">
+        <div class="dstep" data-state="done"><div class="dstep-num">01</div><div class="dstep-body"><h4>Will &amp; death certificate read</h4><p>Executor nominated · 3 residuary beneficiaries · no codicils.</p></div><div class="dstep-state">✓ done</div></div>
+        <div class="dstep" data-state="done"><div class="dstep-num">02</div><div class="dstep-body"><h4>Petition for probate drafted</h4><p>NY Surrogate's Ct. Form 0204 · citation list built.</p></div><div class="dstep-state">✓ done</div></div>
+        <div class="dstep" data-state="active"><div class="dstep-num">03</div><div class="dstep-body"><h4>Building inventory</h4><p>Scanning statements, deeds, titles, 401(k)…</p></div><div class="dstep-state">● running</div></div>
+        <div class="dstep" data-state="pending"><div class="dstep-num">04</div><div class="dstep-body"><h4>Creditor notice tracking</h4><p>Publication · limitations period · claims inbox.</p></div><div class="dstep-state">queued</div></div>
+        <div class="dstep" data-state="pending"><div class="dstep-num">05</div><div class="dstep-body"><h4>Accounting &amp; tax worksheets</h4><p>Court accounting · Form 706 &amp; 1041 data for CPA.</p></div><div class="dstep-state">queued</div></div>
+      </div>
+      <div class="docket-foot">
+        <span>Elapsed</span>
+        <span class="foot-timer"><span class="n" id="docketTimer" data-seed="924">00:15:24</span></span>
+        <span>Est. · 30m</span>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="problem">
+  <div class="section-head">
+    <span class="tag">The problem</span>
+    <h2>Probate is paperwork<br><em>and a ticking clock.</em></h2>
+  </div>
+  <div class="pain-cols">
+    <div class="side">Where estates drag</div>
+    <div class="pain"><div class="num">— 01</div><h3>Inventory built<br><em>from a shoebox</em></h3><p>Statements, deeds, titles, 1099s, beneficiary designations — all handed over in plastic bags. Someone re-keys it all into a spreadsheet, every time.</p></div>
+    <div class="pain"><div class="num">— 02</div><h3>Fifty sets of<br><em>local rules</em></h3><p>Every state's surrogate court wants different forms, different notices, different accounting formats. Get it wrong and the filing is kicked back.</p></div>
+    <div class="pain"><div class="num">— 03</div><h3>Tax forms<br><em>and a CPA handoff</em></h3><p>706 and 1041 data lives across the same statements you already read. But someone has to assemble it, send it to the accountant, then reconcile.</p></div>
+  </div>
+</section>
+
+<section class="workflow" id="how">
+  <div class="section-head">
+    <span class="tag">How it works</span>
+    <h2>From a bag of papers <em>to a closed estate.</em></h2>
+  </div>
+  <div class="wf-body">
+    <div class="wf-grid">
+      <div class="wf-steps" id="wfSteps">
+        <div class="wf-step on" data-step="0"><div class="nidx">01</div><div><h4>Open the estate</h4><p>Will, death certificate, executor IDs. Petition drafted to your surrogate court.</p><div class="eta">~90 seconds</div></div></div>
+        <div class="wf-step" data-step="1"><div class="nidx">02</div><div><h4>Build the inventory</h4><p>Statements, deeds, titles, retirement accounts — categorized and valued.</p><div class="eta">~6 minutes</div></div></div>
+        <div class="wf-step" data-step="2"><div class="nidx">03</div><div><h4>Notice &amp; creditors</h4><p>Publication, direct notice, limitations period, claims log.</p><div class="eta">tracked weekly</div></div></div>
+        <div class="wf-step" data-step="3"><div class="nidx">04</div><div><h4>Accounting &amp; tax</h4><p>Court accounting drafted. 706/1041 worksheets for the CPA.</p><div class="eta">~20 minutes</div></div></div>
+      </div>
+
+      <div class="wf-panel">
+        <div class="wf-panel-bar">
+          <div class="tabs"><button class="wf-tab on">terminal</button><button class="wf-tab">form</button><button class="wf-tab">pdf</button></div>
+          <span class="path">~/estates/whitman · draft</span>
+        </div>
+        <div class="wf-panel-body" id="wfPanel">
+          <div class="panel on" data-panel="0">
+            <span class="c-dim">// open — estate of Whitman</span><br><br>
+            <span class="c-wt">Reading probate packet…</span><br>
+            <span class="c-hl">→</span> will_2019.pdf <span class="c-dim">—</span> <span class="c-ok">testate · 3 residuary · no codicils</span><br>
+            <span class="c-hl">→</span> death_cert.pdf <span class="c-dim">—</span> <span class="c-ok">DoD 02/14/26 · Nassau Cnty.</span><br>
+            <span class="c-hl">→</span> executor_id.pdf <span class="c-dim">—</span> <span class="c-ok">nominated · accepts</span><br><br>
+            <span class="c-dim">// jurisdiction</span><br>
+            <span class="c-wt">Court</span> <span class="c-dim">·</span> Nassau Cnty. Surrogate's<br>
+            <span class="c-wt">Forms</span> <span class="c-dim">·</span> Petition (0204) · Waiver (0205) · Citation (0206)<br><br>
+            <span class="c-ok">✓ Petition drafted · 3 citations generated<span class="caret"></span></span>
+          </div>
+          <div class="panel" data-panel="1">
+            <span class="c-dim">// inventory build</span><br><br>
+            <span class="c-wt">Real property</span><br>
+            <span class="c-hl">→</span> 14 Elm Lane, Garden City NY <span class="c-dim">·</span> <span class="c-ok">$1,180,000</span><br>
+            <span class="c-hl">→</span> Condo, Naples FL <span class="c-dim">·</span> <span class="c-ok">$420,000</span><br><br>
+            <span class="c-wt">Financial</span><br>
+            <span class="c-hl">→</span> Fidelity brokerage <span class="c-dim">·</span> <span class="c-ok">$612,400</span><br>
+            <span class="c-hl">→</span> Chase checking <span class="c-dim">·</span> <span class="c-ok">$38,210</span><br>
+            <span class="c-hl">→</span> IRA · TIAA <span class="c-dim">·</span> <span class="c-ok">$148,900 (beneficiary: spouse — non-probate)</span><br><br>
+            <span class="c-wt">Personal property</span><br>
+            <span class="c-hl">→</span> 2019 Lexus RX <span class="c-dim">·</span> <span class="c-ok">$22,800</span><br><br>
+            <span class="c-ok">✓ Gross estate · $2,423,210 · 11 items catalogued<span class="caret"></span></span>
+          </div>
+          <div class="panel" data-panel="2">
+            <span class="c-dim">// notices &amp; creditors</span><br><br>
+            <span class="c-wt">Publication</span> <span class="c-dim">·</span> Newsday · <span class="c-hl">published 03/04/26</span><br>
+            <span class="c-wt">Direct notice</span> <span class="c-dim">·</span> 6 known creditors <span class="c-hl">mailed 03/06</span><br>
+            <span class="c-wt">Limitations period</span> <span class="c-dim">·</span> NY 7 months from letters<br>
+            <span class="c-wt">Claim bar date</span> <span class="c-dim">·</span> <span class="c-hl">10/12/26</span><br><br>
+            <span class="c-dim">// claims inbox</span><br>
+            <span class="c-hl">⚠</span> Capital One · $4,218 · claim filed 04/02<br>
+            <span class="c-hl">⚠</span> NY State tax · $12,400 estimated · letter sent<br><br>
+            <span class="c-ok">✓ 2 claims logged · deadline tracking live<span class="caret"></span></span>
+          </div>
+          <div class="panel" data-panel="3">
+            <span class="c-dim">// accounting &amp; tax</span><br><br>
+            <span class="c-wt">Court accounting</span> <span class="c-dim">·</span> NY Form JA-1 · <span class="c-ok">drafted</span><br>
+            <span class="c-wt">Schedule A</span> <span class="c-dim">·</span> principal rec'd <span class="c-hl">$2,423,210</span><br>
+            <span class="c-wt">Schedule B</span> <span class="c-dim">·</span> increases <span class="c-hl">$18,400</span><br>
+            <span class="c-wt">Schedule C</span> <span class="c-dim">·</span> decreases <span class="c-hl">$81,240</span><br>
+            <span class="c-wt">Schedule G</span> <span class="c-dim">·</span> commissions calc'd<br><br>
+            <span class="c-dim">// tax handoff</span><br>
+            <span class="c-wt">Form 706</span> <span class="c-dim">·</span> <span class="c-ok">worksheet · below exclusion</span><br>
+            <span class="c-wt">Form 1041</span> <span class="c-dim">·</span> <span class="c-ok">packet for CPA · 2 beneficiaries K-1</span><br><br>
+            <span class="c-ok">✓ Ready for attorney review &amp; CPA handoff<span class="caret"></span></span>
+          </div>
+        </div>
+        <div class="wf-panel-foot">
+          <span>Step <span id="wfIdx">01</span> / 04</span>
+          <div class="wf-progress"><div class="wf-progress-bar" id="wfBar"></div></div>
+          <span>Auto-advance</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <div class="section-head">
+    <span class="tag">Capabilities</span>
+    <h2>Everything between <em>petition and final distribution.</em></h2>
+  </div>
+  <div class="feat-body">
+    <div class="feat-list">
+      <div class="feat">
+        <div class="feat-idx">F.01</div>
+        <div class="feat-title"><h3>Probate <em>petition by state</em></h3></div>
+        <div class="feat-desc">Petition drafted to the correct surrogate or probate court, with citations, waivers, and consents generated for every interested person. Forms kept current across every state.</div>
+        <ul class="feat-what"><li>50-state form library</li><li>Citation list auto-built</li><li>Waivers &amp; consents packaged</li></ul>
+      </div>
+      <div class="feat">
+        <div class="feat-idx">F.02</div>
+        <div class="feat-title"><h3>Inventory &amp; <em>appraisement</em></h3></div>
+        <div class="feat-desc">Read the statements, deeds, and titles. Tabula builds the inventory, values assets, flags non-probate property (POD, beneficiary-designated, JTWROS), and formats it to your court's schedule.</div>
+        <ul class="feat-what"><li>Probate vs. non-probate split</li><li>Asset-class valuation</li><li>Schedule-ready export</li></ul>
+      </div>
+      <div class="feat">
+        <div class="feat-idx">F.03</div>
+        <div class="feat-title"><h3>Creditor <em>&amp; notice tracking</em></h3></div>
+        <div class="feat-desc">Publication, direct notice, Medicaid estate recovery, limitations periods. Every deadline is on one calendar with the specific statutory citation, and every claim is logged against it.</div>
+        <ul class="feat-what"><li>Publication date logged</li><li>Per-state limitations windows</li><li>Claims register with responses</li></ul>
+      </div>
+      <div class="feat">
+        <div class="feat-idx">F.04</div>
+        <div class="feat-title"><h3>Fiduciary <em>accounting</em></h3></div>
+        <div class="feat-desc">Court accounting drafted in your state's prescribed format — schedules of receipts, disbursements, gains, losses, and distributions. Pulls from a ledger that's been live since the day you opened.</div>
+        <ul class="feat-what"><li>State-specific schedules</li><li>Live ledger, not retroactive</li><li>Commission calculation</li></ul>
+      </div>
+      <div class="feat">
+        <div class="feat-idx">F.05</div>
+        <div class="feat-title"><h3>Tax <em>worksheets for the CPA</em></h3></div>
+        <div class="feat-desc">Form 706 (estate) and 1041 (fiduciary income tax) worksheets assembled from the same data. Hand-off pack is structured so the CPA opens, reviews, and files — not re-keys.</div>
+        <ul class="feat-what"><li>706 worksheet, with exclusions</li><li>1041 with K-1 draft for beneficiaries</li><li>Structured CPA-ready packet</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="compare">
+  <div class="compare-body">
+    <div class="section-head">
+      <span class="tag">Not another document assembler</span>
+      <h2>Why estate teams switch <em>from practice-management stacks.</em></h2>
+    </div>
+    <table class="compare-table">
+      <thead><tr><th>Capability</th><th>Legacy PM</th><th>Tabula</th></tr></thead>
+      <tbody>
+        <tr><td>Petition drafting</td><td>Form-fill templates</td><td>Court-specific, live</td></tr>
+        <tr><td>Inventory build</td><td>Manual spreadsheet</td><td>From statements</td></tr>
+        <tr><td>Probate vs. non-probate detection</td><td>Attorney's eye</td><td>Automatic flags</td></tr>
+        <tr><td>Deadline calendar</td><td>Hand-entered</td><td>Statute-tied</td></tr>
+        <tr><td>Court accounting</td><td>Excel exports</td><td>State-formatted</td></tr>
+        <tr><td>CPA handoff packet</td><td>Email thread</td><td>Structured bundle</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="quotes">
+  <div class="quotes-body">
+    <div class="section-head"><span class="tag">Early access</span><h2>Notes from <em>private beta firms.</em></h2></div>
+    <div class="q-grid">
+      <div class="q"><blockquote>The inventory used to take three weeks of back-and-forth with the family. We had a first pass in an afternoon from the statements they already gave us.</blockquote><div class="q-author"><div class="q-avatar">EP</div><div><div class="m">Estates partner</div><div class="s">Trusts &amp; estates firm · New York</div></div></div></div>
+      <div class="q"><blockquote>Our paralegals finally stopped juggling separate calendars for every open estate. Every deadline lives on one view, with the rule cited.</blockquote><div class="q-author"><div class="q-avatar">OM</div><div><div class="m">Office manager</div><div class="s">Probate practice · Illinois</div></div></div></div>
+      <div class="q"><blockquote>Our CPA thanked us — the 706 and 1041 worksheets came over structured. No more chasing statements one at a time.</blockquote><div class="q-author"><div class="q-avatar">FA</div><div><div class="m">Fiduciary attorney</div><div class="s">Estates &amp; tax · Massachusetts</div></div></div></div>
+      <div class="q"><blockquote>We went from thirty open estates per attorney to well over a hundred. Closed faster, fewer errors, happier families.</blockquote><div class="q-author"><div class="q-avatar">MP</div><div><div class="m">Managing partner</div><div class="s">Regional firm · Pennsylvania</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="pricing" id="pricing">
+  <div class="pricing-body">
+    <div class="section-head"><span class="tag">Pricing</span><h2>One number. <em>The whole firm.</em></h2></div>
+    <div class="price-card">
+      <div class="price-main">
+        <div>
+          <div class="price-label">Firm — All-access</div>
+          <div class="price-num"><span class="cur">$</span>3<span class="k">k</span></div>
+          <div class="price-unit">per firm, per month.<br>Unlimited seats. Unlimited estates.</div>
+        </div>
+        <div class="price-foot">
+          <a href="#" class="btn btn-primary">Book a demo <span class="arrow">→</span></a>
+          <a href="#" class="btn btn-ghost">Talk to sales</a>
+        </div>
+      </div>
+      <div class="price-detail">
+        <h4>What's included for estate teams</h4>
+        <ul>
+          <li>Unlimited probate, trust, and guardianship matters</li>
+          <li>Unlimited seats — attorneys, paralegals, fiduciary staff</li>
+          <li>50-state probate form library, kept current</li>
+          <li>Inventory &amp; appraisement with non-probate flagging</li>
+          <li>Creditor, notice and deadline tracking</li>
+          <li>Fiduciary accounting in state-prescribed format</li>
+          <li>Form 706 / 1041 worksheet packets for the CPA</li>
+          <li>Dedicated onboarding &amp; priority support</li>
+          <li>Add Bankruptcy or PI engines — same $3k, no extra</li>
+        </ul>
+        <div class="price-note">
+          Month-to-month. No per-seat fees. No per-estate fees.<br>
+          14-day trial on your own matter data.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="final-inner">
+    <span class="mono">— One afternoon to try it. One demo to decide.</span>
+    <h2>Close the estate<br><em>before the anniversary.</em></h2>
+    <p>Bring a real matter. We'll open it, build the inventory, and draft the accounting — live, in the time it takes to read the will out loud.</p>
+    <div class="final-cta">
+      <a href="#" class="btn btn-primary">Book a 15-min demo <span class="arrow">→</span></a>
+      <a href="mailto:hello@trytabula.ai" class="btn btn-ghost">hello@trytabula.ai</a>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="foot-top">
+    <div class="foot-brand"><div class="flogo-big">Tabula</div><p>An AI-native workspace for attorneys. Built with — and tested against — high-volume firms.</p></div>
+    <div class="foot-col"><h5>Practices</h5><ul><li><a href="bankruptcy.html">Bankruptcy</a></li><li><a href="personal-injury.html">Personal Injury</a></li><li><a href="estate-admin.html">Estate Admin</a></li></ul></div>
+    <div class="foot-col"><h5>Company</h5><ul><li><a href="#">About</a></li><li><a href="#">Careers</a></li><li><a href="#">Contact</a></li></ul></div>
+    <div class="foot-col"><h5>Resources</h5><ul><li><a href="#">Changelog</a></li><li><a href="#">Security</a></li><li><a href="#">Status</a></li></ul></div>
+    <div class="foot-col"><h5>Legal</h5><ul><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li><li><a href="#">SOC 2</a></li></ul></div>
+  </div>
+  <div class="foot-bottom"><span>© 2026 Tabula · All rights reserved</span><span>v 4.20.26</span></div>
+</footer>
+
+<div id="tweaks" aria-hidden="true">
+  <h5>Tweaks</h5>
+  <div class="tw-row"><label>Accent hue</label>
+    <div class="tw-swatches" id="tw-hue">
+      <div class="tw-sw" data-h="50" style="background:oklch(0.62 0.15 50)"></div>
+      <div class="tw-sw" data-h="28" style="background:oklch(0.62 0.15 28)"></div>
+      <div class="tw-sw active" data-h="150" style="background:oklch(0.62 0.15 150)"></div>
+      <div class="tw-sw" data-h="240" style="background:oklch(0.62 0.15 240)"></div>
+      <div class="tw-sw" data-h="300" style="background:oklch(0.62 0.15 300)"></div>
+    </div>
+  </div>
+  <div class="tw-row"><label>Docket animation</label>
+    <div class="tw-seg" id="tw-anim"><button class="on" data-v="on">On</button><button data-v="off">Off</button></div>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+</body>
+</html>

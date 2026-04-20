@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tabula — AI-native workspace for attorneys</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  :root {
+    /*EDITMODE-BEGIN*/
+    --accent-h: 50;
+    /*EDITMODE-END*/
+  }
+
+  /* ─── MAIN-PAGE-ONLY BITS ─── */
+
+  /* Hero right: workspace card (instead of single docket) */
+  .workspace {
+    align-self: stretch;
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    min-height: 600px;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+  .ws-head {
+    display: grid; grid-template-columns: 1fr auto;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--rule-soft);
+    align-items: center;
+    background: color-mix(in oklch, var(--paper) 70%, transparent);
+  }
+  .ws-head .t {
+    font-family: var(--mono); font-size: 10px;
+    color: var(--mute); text-transform: uppercase; letter-spacing: 0.12em;
+  }
+  .ws-head .controls { display: flex; gap: 4px; }
+  .ws-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--rule); }
+  .ws-body { display: grid; grid-template-columns: 140px 1fr; flex: 1; }
+  .ws-side {
+    border-right: 1px solid var(--rule-soft);
+    padding: 16px 12px;
+    background: color-mix(in oklch, var(--paper) 50%, transparent);
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .ws-side h6 {
+    font-family: var(--mono); font-size: 9px;
+    color: var(--mute); letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 8px 8px; margin-top: 4px;
+  }
+  .ws-side a {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 8px;
+    font-size: 12.5px; color: var(--ink-2);
+    border-radius: 3px;
+    font-family: var(--serif); letter-spacing: -0.005em;
+    position: relative;
+  }
+  .ws-side a .c { font-family: var(--mono); font-size: 10px; color: var(--mute); margin-left: auto; letter-spacing: 0.04em; }
+  .ws-side a.on { background: var(--ink); color: var(--paper); }
+  .ws-side a.on .c { color: color-mix(in oklch, var(--paper) 60%, var(--ink)); }
+  .ws-side a:not(.on):hover { background: var(--chip); }
+
+  .ws-main { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+  .ws-crumb { font-family: var(--mono); font-size: 10px; color: var(--mute); letter-spacing: 0.08em; text-transform: uppercase; }
+  .ws-title { font-family: var(--serif); font-size: 22px; letter-spacing: -0.015em; line-height: 1.1; }
+  .ws-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ws-card {
+    border: 1px solid var(--rule-soft);
+    padding: 12px;
+    border-radius: 3px;
+    background: var(--paper);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .ws-card h7 {
+    font-family: var(--mono); font-size: 9px;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--mute);
+  }
+  .ws-card .v {
+    font-family: var(--serif); font-size: 22px; letter-spacing: -0.02em; line-height: 1;
+  }
+  .ws-card .v .u { font-size: 12px; color: var(--mute); margin-left: 4px; font-style: italic; font-weight: 300; }
+  .ws-card .p {
+    font-size: 11px; color: var(--ink-2); line-height: 1.4;
+  }
+  .ws-card.accent { background: var(--accent-bg); border-color: color-mix(in oklch, var(--accent) 30%, var(--rule)); }
+  .ws-card.accent .v { color: var(--accent-ink); }
+
+  .ws-table {
+    border-top: 1px solid var(--rule-soft);
+    padding-top: 12px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .ws-table .row {
+    display: grid; grid-template-columns: 1fr auto auto;
+    gap: 10px; align-items: center;
+    font-size: 11.5px;
+    padding: 4px 0;
+  }
+  .ws-table .row .name { font-family: var(--serif); font-size: 13px; letter-spacing: -0.01em; }
+  .ws-table .row .due { font-family: var(--mono); font-size: 10px; color: var(--mute); letter-spacing: 0.06em; }
+  .ws-table .row .st {
+    font-family: var(--mono); font-size: 9px;
+    padding: 2px 6px; border-radius: 3px;
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .ws-table .row .st.run { background: var(--ink); color: var(--paper); }
+  .ws-table .row .st.rev { background: var(--accent-bg); color: var(--accent-ink); }
+  .ws-table .row .st.fil { background: oklch(0.9 0.05 150); color: oklch(0.3 0.1 150); }
+
+  .ws-foot {
+    padding: 10px 20px;
+    border-top: 1px solid var(--rule-soft);
+    display: flex; justify-content: space-between; align-items: center;
+    background: color-mix(in oklch, var(--paper) 70%, transparent);
+    font-family: var(--mono); font-size: 10px; color: var(--mute);
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+
+  /* ═════ PRACTICES — three cards ═════ */
+  .practices { padding: 0 48px 96px; }
+  .practices-body { max-width: 1500px; margin: 0 auto; }
+  .prac-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+  }
+  .prac {
+    background: var(--paper);
+    padding: 40px 32px;
+    display: flex; flex-direction: column;
+    min-height: 520px;
+    position: relative;
+    transition: background 200ms;
+  }
+  .prac:hover { background: var(--paper-2); }
+  .prac .ix {
+    font-family: var(--mono); font-size: 10px;
+    color: var(--mute); letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .prac h3 {
+    font-family: var(--serif); font-weight: 400;
+    font-size: 36px; letter-spacing: -0.025em; line-height: 1.04;
+    margin-bottom: 16px;
+  }
+  .prac h3 em { font-style: italic; color: var(--mute); font-weight: 300; }
+  .prac > p {
+    font-size: 15px; color: var(--ink-2); line-height: 1.55;
+    max-width: 36ch;
+    margin-bottom: 28px;
+  }
+  .prac-covers {
+    display: flex; flex-direction: column; gap: 6px;
+    margin-bottom: 24px;
+    flex: 1;
+  }
+  .prac-covers h6 {
+    font-family: var(--mono); font-size: 10px;
+    color: var(--mute); letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .prac-covers li {
+    font-size: 13.5px; color: var(--ink);
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--rule-soft);
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-weight: 400;
+  }
+  .prac-covers li:last-child { border-bottom: 0; }
+  .prac-covers li .m {
+    font-family: var(--mono); font-size: 10px; color: var(--mute);
+    letter-spacing: 0.04em;
+  }
+  .prac-cta {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--serif); font-size: 18px;
+    color: var(--ink); padding-top: 16px;
+    border-top: 1px solid var(--rule);
+  }
+  .prac-cta::after {
+    content: '→';
+    color: var(--accent);
+    transition: transform 160ms;
+  }
+  .prac:hover .prac-cta::after { transform: translateX(4px); }
+
+  /* ═════ PLATFORM — what's shared underneath ═════ */
+  .platform { padding: 0 48px 96px; background: var(--paper-2); }
+  .platform-body { max-width: 1500px; margin: 0 auto; }
+  .plat-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .plat {
+    padding: 36px 28px 36px 0;
+    border-right: 1px solid var(--rule-soft);
+    border-bottom: 1px solid var(--rule-soft);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .plat:nth-child(3n) { border-right: 0; padding-right: 0; }
+  .plat:nth-child(3n+1) { padding-left: 0; }
+  .plat:nth-child(3n+2) { padding-left: 28px; }
+  .plat:nth-child(3n) { padding-left: 28px; }
+  .plat:nth-last-child(-n+3) { border-bottom: 0; }
+  .plat .ix {
+    font-family: var(--mono); font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--mute);
+  }
+  .plat h4 {
+    font-family: var(--serif); font-weight: 400;
+    font-size: 22px; letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+  .plat h4 em { font-style: italic; color: var(--mute); font-weight: 300; }
+  .plat p { font-size: 13.5px; color: var(--ink-2); line-height: 1.6; max-width: 40ch; }
+
+  /* ═════ PRICING (main) shows matrix of what's included per practice ═════ */
+  .price-detail-main {
+    padding: 40px 48px;
+    background: color-mix(in oklch, var(--paper) 4%, var(--ink));
+  }
+  .price-matrix {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: 10px 20px;
+    font-family: var(--mono); font-size: 11px;
+    color: color-mix(in oklch, var(--paper) 75%, var(--ink));
+    letter-spacing: 0.02em;
+  }
+  .price-matrix .h {
+    font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: color-mix(in oklch, var(--paper) 45%, var(--ink));
+    padding-bottom: 8px; border-bottom: 1px solid color-mix(in oklch, var(--paper) 12%, var(--ink));
+    text-align: center;
+  }
+  .price-matrix .h:first-child { text-align: left; }
+  .price-matrix .cap { border-bottom: 1px dashed color-mix(in oklch, var(--paper) 10%, var(--ink)); padding: 8px 0; }
+  .price-matrix .cap.hdr { color: var(--paper); font-family: var(--serif); font-size: 13px; text-transform: none; letter-spacing: -0.01em; }
+  .price-matrix .dot {
+    text-align: center;
+    padding: 8px 0;
+    border-bottom: 1px dashed color-mix(in oklch, var(--paper) 10%, var(--ink));
+    color: var(--accent);
+  }
+  .price-matrix .dash { color: color-mix(in oklch, var(--paper) 20%, var(--ink)); }
+  .price-matrix-note {
+    margin-top: 18px;
+    font-size: 11px;
+    color: color-mix(in oklch, var(--paper) 55%, var(--ink));
+    font-family: var(--serif); font-style: italic;
+    line-height: 1.6;
+  }
+
+  /* ═════ TWEAKS ═════ */
+  #tweaks {
+    position: fixed; right: 24px; bottom: 24px; width: 280px;
+    background: var(--paper); border: 1px solid var(--rule); border-radius: 8px;
+    box-shadow: 0 16px 48px color-mix(in oklch, var(--ink) 18%, transparent);
+    padding: 16px; z-index: 999; font-family: var(--sans); display: none;
+  }
+  #tweaks.on { display: block; }
+  #tweaks h5 {
+    font-family: var(--mono); font-size: 10px; color: var(--mute);
+    letter-spacing: 0.12em; text-transform: uppercase;
+    margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--rule-soft);
+  }
+  .tw-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .tw-row label { font-family: var(--mono); font-size: 10px; color: var(--mute); letter-spacing: 0.08em; text-transform: uppercase; }
+  .tw-swatches { display: flex; gap: 6px; }
+  .tw-sw { flex: 1; height: 28px; border-radius: 4px; border: 1.5px solid transparent; cursor: pointer; transition: border-color 120ms; }
+  .tw-sw.active { border-color: var(--ink); }
+  .tw-seg { display: flex; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+  .tw-seg button { flex: 1; padding: 6px 4px; font-size: 11px; color: var(--ink-2); background: var(--paper); border-right: 1px solid var(--rule); }
+  .tw-seg button:last-child { border-right: 0; }
+  .tw-seg button.on { background: var(--ink); color: var(--paper); }
+
+  /* ═════ MARQUEE ═════ */
+  .marquee {
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    overflow: hidden;
+    background: var(--paper-2);
+    padding: 20px 0;
+  }
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: scroll 60s linear infinite;
+  }
+  .marquee-row {
+    display: flex; align-items: center; gap: 32px;
+    font-family: var(--serif); font-size: 30px; font-style: italic;
+    font-weight: 300; letter-spacing: -0.015em;
+    color: var(--ink-2);
+    padding-right: 32px;
+    white-space: nowrap;
+  }
+  .marquee-row .sep {
+    font-family: var(--serif); font-style: normal;
+    color: var(--accent); font-size: 20px;
+    transform: translateY(-4px);
+  }
+  @keyframes scroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  /* ═════ MANIFESTO ═════ */
+  .manifesto {
+    padding: 120px 48px;
+    background: var(--paper);
+  }
+  .manifesto-body {
+    max-width: 920px; margin: 0 auto;
+    text-align: center;
+  }
+  .manifesto-eyebrow {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--mute); letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 40px;
+  }
+  .manifesto-copy {
+    font-family: var(--serif); font-weight: 380;
+    font-size: clamp(26px, 2.6vw, 38px);
+    line-height: 1.35; letter-spacing: -0.018em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .manifesto-copy em { font-style: italic; color: var(--accent-ink); font-weight: 300; }
+  .manifesto-sig {
+    margin-top: 56px;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .sig-line {
+    width: 200px; height: 1px;
+    background: linear-gradient(to right, transparent, var(--ink), transparent);
+  }
+  .sig-name {
+    font-family: var(--serif); font-style: italic;
+    font-size: 18px; color: var(--ink);
+  }
+  .sig-sub {
+    font-family: var(--mono); font-size: 10px;
+    color: var(--mute); letter-spacing: 0.12em; text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+
+    .practices, .platform { padding-left: 28px; padding-right: 28px; }
+    .prac-grid { grid-template-columns: 1fr; }
+    .plat-grid { grid-template-columns: 1fr; }
+    .plat { padding: 24px 0 !important; border-right: 0 !important; }
+    .price-matrix { grid-template-columns: 1fr auto auto auto; font-size: 10px; gap: 6px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="top">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">Tabula<span class="logo-dot"></span></a>
+    <ul class="nav-links">
+      <li><a href="bankruptcy.html">Bankruptcy</a></li>
+      <li><a href="personal-injury.html">Personal Injury</a></li>
+      <li><a href="estate-admin.html">Estate Admin</a></li>
+      <li><a href="#platform">Platform</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+    </ul>
+    <div class="nav-right">
+      <a href="#" class="btn-text">Sign in</a>
+      <a href="#pricing" class="btn btn-primary">Book a demo <span class="arrow">→</span></a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-shell">
+    <div class="hero-left">
+      <div class="hero-kicker">
+        <span class="kicker-pulse"></span>
+        Now live for bankruptcy, personal injury &amp; estate teams
+      </div>
+
+      <h1 class="display">
+        The AI‑native<br>
+        <em>workspace for</em> <span class="under">attorneys.</span>
+      </h1>
+
+      <p class="hero-sub">
+        One workspace. One monthly price. Practice-specific engines that read documents, draft paperwork, and hand your team a docket‑ready file — in the time it used to take to open the folder.
+      </p>
+
+      <div class="hero-cta">
+        <a href="#pricing" class="btn btn-primary">Book a 15-min demo <span class="arrow">→</span></a>
+        <a href="#practices" class="btn btn-ghost">See your practice area</a>
+      </div>
+
+      <div class="hero-strip">
+        <div class="strip-item">
+          <div class="n">3<sup>engines</sup></div>
+          <div class="l">Bankruptcy · PI · Estates</div>
+        </div>
+        <div class="strip-item">
+          <div class="n">1<sup>price</sup></div>
+          <div class="l">Flat monthly, per firm</div>
+        </div>
+        <div class="strip-item">
+          <div class="n">0<sup>seats</sup></div>
+          <div class="l">No per-user fees</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Workspace preview -->
+    <aside class="workspace" aria-label="Tabula workspace">
+      <div class="ws-head">
+        <span class="t">Tabula · Aldmerman &amp; Finch LLP</span>
+        <span class="controls"><span class="ws-dot"></span><span class="ws-dot"></span><span class="ws-dot"></span></span>
+      </div>
+      <div class="ws-body">
+        <nav class="ws-side">
+          <h6>Practices</h6>
+          <a class="on" href="#"><span>Bankruptcy</span><span class="c">42</span></a>
+          <a href="#"><span>Personal Injury</span><span class="c">28</span></a>
+          <a href="#"><span>Estate Admin</span><span class="c">17</span></a>
+          <h6>Tools</h6>
+          <a href="#"><span>Intake</span></a>
+          <a href="#"><span>Drafting</span></a>
+          <a href="#"><span>Review</span></a>
+          <a href="#"><span>Filing</span></a>
+        </nav>
+        <div class="ws-main">
+          <div class="ws-crumb">Workspace · Today</div>
+          <div class="ws-title">87 active matters, 6 need attention</div>
+          <div class="ws-cards">
+            <div class="ws-card accent">
+              <h7>Drafted today</h7>
+              <div class="v">14 <span class="u">petitions</span></div>
+              <div class="p">Assembled across three practice areas.</div>
+            </div>
+            <div class="ws-card">
+              <h7>Avg. draft time</h7>
+              <div class="v">22 <span class="u">min</span></div>
+              <div class="p">Down from 3h 40m a year ago.</div>
+            </div>
+          </div>
+          <div class="ws-table">
+            <div class="row"><span class="name italic">Johnson, M.</span><span class="due">Ch. 7 · today</span><span class="st run">running</span></div>
+            <div class="row"><span class="name italic">Alvarez v. FreightCo</span><span class="due">Demand · Fri</span><span class="st rev">review</span></div>
+            <div class="row"><span class="name italic">Estate of Whitman</span><span class="due">Inventory · 05/02</span><span class="st rev">review</span></div>
+            <div class="row"><span class="name italic">Chen, R.</span><span class="due">Ch. 13 · 05/03</span><span class="st fil">filed</span></div>
+            <div class="row"><span class="name italic">Pearson v. Metro</span><span class="due">Lien recon · today</span><span class="st run">running</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="ws-foot">
+        <span>Sync · OK</span>
+        <span>3 engines · 87 matters</span>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<section class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <div class="marquee-row">
+      <span>Consumer bankruptcy</span><span class="sep">§</span>
+      <span>MVA &amp; premises liability</span><span class="sep">§</span>
+      <span>Probate &amp; trust administration</span><span class="sep">§</span>
+      <span>Chapter 7 · Chapter 13</span><span class="sep">§</span>
+      <span>Demand letters &amp; lien reconciliation</span><span class="sep">§</span>
+      <span>Court accountings · Form 706 · Form 1041</span><span class="sep">§</span>
+      <span>Consumer bankruptcy</span><span class="sep">§</span>
+      <span>MVA &amp; premises liability</span><span class="sep">§</span>
+      <span>Probate &amp; trust administration</span><span class="sep">§</span>
+      <span>Chapter 7 · Chapter 13</span><span class="sep">§</span>
+      <span>Demand letters &amp; lien reconciliation</span><span class="sep">§</span>
+      <span>Court accountings · Form 706 · Form 1041</span><span class="sep">§</span>
+    </div>
+  </div>
+</section>
+
+<!-- MANIFESTO / EDITORIAL PULL -->
+<section class="manifesto">
+  <div class="manifesto-body">
+    <div class="manifesto-eyebrow">— A note on how we build</div>
+    <p class="manifesto-copy">
+      Tabula is not a chatbot bolted to a form. It is a workspace that understands the <em>documents</em>, the <em>deadlines</em>, and the <em>duty of care</em> specific to each practice — assembled with the same precision your best paralegal would bring, in a fraction of the time. We built it with firms who file in volume, and we test every engine against the kind of case that costs you sleep.
+    </p>
+    <div class="manifesto-sig">
+      <div class="sig-line"></div>
+      <div class="sig-meta">
+        <div class="sig-name">Signed, the Tabula team</div>
+        <div class="sig-sub">Est. 2025 · Built with attorneys, not for them</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="problem">
+  <div class="section-head">
+    <span class="tag">Why attorneys switch</span>
+    <h2>Law firms run on paperwork.<br><em>Your software treats each case like it's 2004.</em></h2>
+  </div>
+  <div class="pain-cols">
+    <div class="side">Where the hours go</div>
+    <div class="pain">
+      <div class="num">— 01</div>
+      <h3>Documents <em>retyped twice</em></h3>
+      <p>Intake forms, bank statements, medical bills, tax returns — all hand-keyed into legacy tools. By paralegals. For every client.</p>
+    </div>
+    <div class="pain">
+      <div class="num">— 02</div>
+      <h3>Software <em>per practice area</em></h3>
+      <p>Best Case for bankruptcy. Filevine for PI. Clio for estates. Five logins, zero shared context, a separate subscription line-item for each.</p>
+    </div>
+    <div class="pain">
+      <div class="num">— 03</div>
+      <h3>Attorneys <em>drafting boilerplate</em></h3>
+      <p>Schedules. Demand letters. Inventories. Court accountings. The most expensive people on the team spend their days filling in the same forms.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PRACTICE AREAS -->
+<section class="practices" id="practices">
+  <div class="practices-body">
+    <div class="section-head">
+      <span class="tag">Practice engines</span>
+      <h2>One workspace. <em>Three purpose-built engines.</em></h2>
+    </div>
+    <div class="prac-grid">
+
+      <a href="bankruptcy.html" class="prac">
+        <div class="ix">— 01  ·  Bankruptcy</div>
+        <h3>Consumer <em>bankruptcy</em></h3>
+        <p>Four‑hour petitions drafted in 25 minutes — means test, schedules, SOFA, matrix, ECF bundle.</p>
+        <div class="prac-covers">
+          <h6>Covers</h6>
+          <ul>
+            <li>Document extraction <span class="m">any format</span></li>
+            <li>Means test · 122A/C <span class="m">Ch. 7 &amp; 13</span></li>
+            <li>Schedules A–J, SOFA <span class="m">all districts</span></li>
+            <li>Trustee pattern analysis <span class="m">local</span></li>
+            <li>ECF‑ready bundle <span class="m">sign &amp; file</span></li>
+          </ul>
+        </div>
+        <span class="prac-cta">Explore bankruptcy</span>
+      </a>
+
+      <a href="personal-injury.html" class="prac">
+        <div class="ix">— 02  ·  Personal Injury</div>
+        <h3>Personal <em>injury</em></h3>
+        <p>Medical‑record chronologies, lien reconciliation, and demand letters drafted from the file — not from scratch.</p>
+        <div class="prac-covers">
+          <h6>Covers</h6>
+          <ul>
+            <li>Medical record chronology <span class="m">auto</span></li>
+            <li>Bills &amp; specials summary <span class="m">CPT coded</span></li>
+            <li>Lien tracker <span class="m">ERISA · Medicare · Medicaid</span></li>
+            <li>Demand letter drafting <span class="m">per carrier</span></li>
+            <li>Settlement distribution <span class="m">per client</span></li>
+          </ul>
+        </div>
+        <span class="prac-cta">Explore personal injury</span>
+      </a>
+
+      <a href="estate-admin.html" class="prac">
+        <div class="ix">— 03  ·  Estate Admin</div>
+        <h3>Estate <em>administration</em></h3>
+        <p>Probate from petition through distribution — inventories, notices, accountings, and tax forms, drafted to state rules.</p>
+        <div class="prac-covers">
+          <h6>Covers</h6>
+          <ul>
+            <li>Probate petition <span class="m">by state</span></li>
+            <li>Inventory &amp; appraisement <span class="m">auto-populated</span></li>
+            <li>Notice to creditors <span class="m">tracked</span></li>
+            <li>Court accounting <span class="m">fiduciary</span></li>
+            <li>Form 706 / 1041 worksheets <span class="m">feeds CPA</span></li>
+          </ul>
+        </div>
+        <span class="prac-cta">Explore estate admin</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- PLATFORM -->
+<section class="platform" id="platform">
+  <div class="platform-body">
+    <div class="section-head">
+      <span class="tag">The platform underneath</span>
+      <h2>Every engine shares <em>the same foundations.</em></h2>
+    </div>
+    <div class="plat-grid">
+      <div class="plat">
+        <div class="ix">01</div>
+        <h4>Document <em>intelligence</em></h4>
+        <p>Any PDF, photo or scan — medical records, bank statements, will, deed, tax return — parsed, categorized, and linked to the matter with confidence scores.</p>
+      </div>
+      <div class="plat">
+        <div class="ix">02</div>
+        <h4>Matter <em>graph</em></h4>
+        <p>People, entities, accounts, assets, debts, events — one graph per matter that every drafting engine queries.</p>
+      </div>
+      <div class="plat">
+        <div class="ix">03</div>
+        <h4>Drafting <em>engines</em></h4>
+        <p>Per-practice models that write the documents the court actually wants, formatted to the jurisdiction's current rules.</p>
+      </div>
+      <div class="plat">
+        <div class="ix">04</div>
+        <h4>Review <em>workbench</em></h4>
+        <p>Every generated document comes with red flags, citations, and the underlying evidence one click away for attorney review.</p>
+      </div>
+      <div class="plat">
+        <div class="ix">05</div>
+        <h4>Security <em>&amp; compliance</em></h4>
+        <p>Single-tenant data isolation, SOC 2 Type II, state-bar confidentiality posture, BAA on request. Nothing used to train shared models.</p>
+      </div>
+      <div class="plat">
+        <div class="ix">06</div>
+        <h4>Integrations <em>you have</em></h4>
+        <p>Clio, MyCase, PracticePanther, Filevine, NetDocuments, ECF, PACER. Import history once, then hands-off.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="pricing-body">
+    <div class="section-head">
+      <span class="tag">Pricing</span>
+      <h2>One number. <em>Every practice area. The whole firm.</em></h2>
+    </div>
+    <div class="price-card">
+      <div class="price-main">
+        <div>
+          <div class="price-label">Firm — All‑access</div>
+          <div class="price-num"><span class="cur">$</span>3<span class="k">k</span></div>
+          <div class="price-unit">per firm, per month.<br>Every engine. Every seat. Every matter.</div>
+        </div>
+        <div class="price-foot">
+          <a href="#" class="btn btn-primary">Book a demo <span class="arrow">→</span></a>
+          <a href="mailto:hello@trytabula.ai" class="btn btn-ghost">Talk to sales</a>
+        </div>
+      </div>
+      <div class="price-detail-main">
+        <h4 style="font-family: var(--serif); font-weight: 400; font-size: 18px; color: var(--paper); margin-bottom: 20px;">What every firm gets</h4>
+        <div class="price-matrix">
+          <div class="h">Capability</div>
+          <div class="h">Bankr.</div>
+          <div class="h">PI</div>
+          <div class="h">Estate</div>
+
+          <div class="cap hdr">Document intelligence</div>
+          <div class="dot">●</div><div class="dot">●</div><div class="dot">●</div>
+
+          <div class="cap hdr">Matter graph &amp; review workbench</div>
+          <div class="dot">●</div><div class="dot">●</div><div class="dot">●</div>
+
+          <div class="cap hdr">Drafting engine</div>
+          <div class="dot">●</div><div class="dot">●</div><div class="dot">●</div>
+
+          <div class="cap">Means test · 122A/C</div>
+          <div class="dot">●</div><div class="dash">—</div><div class="dash">—</div>
+
+          <div class="cap">Schedules, SOFA, matrix</div>
+          <div class="dot">●</div><div class="dash">—</div><div class="dash">—</div>
+
+          <div class="cap">Medical chrono &amp; bills summary</div>
+          <div class="dash">—</div><div class="dot">●</div><div class="dash">—</div>
+
+          <div class="cap">Lien tracker &amp; demand drafting</div>
+          <div class="dash">—</div><div class="dot">●</div><div class="dash">—</div>
+
+          <div class="cap">Settlement distribution</div>
+          <div class="dash">—</div><div class="dot">●</div><div class="dash">—</div>
+
+          <div class="cap">Probate petition by state</div>
+          <div class="dash">—</div><div class="dash">—</div><div class="dot">●</div>
+
+          <div class="cap">Inventory, notices, accountings</div>
+          <div class="dash">—</div><div class="dash">—</div><div class="dot">●</div>
+
+          <div class="cap">Form 706 / 1041 worksheets</div>
+          <div class="dash">—</div><div class="dash">—</div><div class="dot">●</div>
+        </div>
+        <div class="price-matrix-note">
+          Use one engine or all three for the same monthly price. Unlimited seats, unlimited matters, onboarding and priority support included.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final">
+  <div class="final-inner">
+    <span class="mono">— One afternoon to try it. One demo to decide.</span>
+    <h2>Bring a real file.<br><em>We'll draft it live.</em></h2>
+    <p>Fifteen minutes. Pick any practice area. Watch Tabula turn a real client file into a draft ready for attorney review.</p>
+    <div class="final-cta">
+      <a href="#" class="btn btn-primary">Book a 15-min demo <span class="arrow">→</span></a>
+      <a href="mailto:hello@trytabula.ai" class="btn btn-ghost">hello@trytabula.ai</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="foot">
+  <div class="foot-top">
+    <div class="foot-brand">
+      <div class="flogo-big">Tabula</div>
+      <p>An AI‑native workspace for attorneys. Built with — and tested against — high-volume firms.</p>
+    </div>
+    <div class="foot-col">
+      <h5>Practices</h5>
+      <ul>
+        <li><a href="bankruptcy.html">Bankruptcy</a></li>
+        <li><a href="personal-injury.html">Personal Injury</a></li>
+        <li><a href="estate-admin.html">Estate Admin</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h5>Company</h5>
+      <ul>
+        <li><a href="#">About</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h5>Resources</h5>
+      <ul>
+        <li><a href="#">Changelog</a></li>
+        <li><a href="#">Security</a></li>
+        <li><a href="#">Status</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h5>Legal</h5>
+      <ul>
+        <li><a href="#">Privacy</a></li>
+        <li><a href="#">Terms</a></li>
+        <li><a href="#">SOC 2</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 Tabula · All rights reserved</span>
+    <span>v 4.20.26</span>
+  </div>
+</footer>
+
+<!-- TWEAKS PANEL -->
+<div id="tweaks" aria-hidden="true">
+  <h5>Tweaks</h5>
+  <div class="tw-row">
+    <label>Accent hue</label>
+    <div class="tw-swatches" id="tw-hue">
+      <div class="tw-sw active" data-h="50" style="background:oklch(0.62 0.15 50)"></div>
+      <div class="tw-sw" data-h="28" style="background:oklch(0.62 0.15 28)"></div>
+      <div class="tw-sw" data-h="150" style="background:oklch(0.62 0.15 150)"></div>
+      <div class="tw-sw" data-h="240" style="background:oklch(0.62 0.15 240)"></div>
+      <div class="tw-sw" data-h="300" style="background:oklch(0.62 0.15 300)"></div>
+    </div>
+  </div>
+  <div class="tw-row">
+    <label>Density</label>
+    <div class="tw-seg" id="tw-density">
+      <button class="on" data-v="comfy">Comfy</button>
+      <button data-v="compact">Compact</button>
+    </div>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+</body>
+</html>
